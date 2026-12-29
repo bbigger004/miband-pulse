@@ -312,6 +312,39 @@
       .icon-btn:hover {
         background: color-mix(in srgb, var(--card) 75%, var(--text) 8%);
       }
+      .gh-star-btn {
+        gap: 6px;
+        border-color: color-mix(in srgb, var(--amber) 34%, var(--border));
+        background: color-mix(in srgb, var(--amber) 9%, var(--card));
+        white-space: nowrap;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .gh-star-btn:hover {
+        border-color: color-mix(in srgb, var(--amber) 58%, var(--border));
+        background: color-mix(in srgb, var(--amber) 16%, var(--card));
+      }
+      .gh-star-ic {
+        width: 13px !important;
+        height: 13px !important;
+        color: var(--amber);
+      }
+      .gh-star-count {
+        padding-left: 6px;
+        border-left: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+        font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+      @media (max-width: 520px) {
+        .gh-star-label {
+          display: none;
+        }
+        .gh-star-btn {
+          padding: 0 10px;
+          gap: 5px;
+        }
+      }
       .lang-switcher {
         position: relative;
       }
@@ -485,6 +518,28 @@
       .btn-ghost {
         border: 1px solid var(--border);
         background: var(--card);
+      }
+      .btn-star {
+        border: 1px solid color-mix(in srgb, var(--amber) 46%, var(--border));
+        background: color-mix(in srgb, var(--amber) 14%, var(--card));
+        color: #fde68a;
+        white-space: nowrap;
+      }
+      .btn-star:hover {
+        border-color: color-mix(in srgb, var(--amber) 72%, var(--border));
+        background: color-mix(in srgb, var(--amber) 22%, var(--card));
+      }
+      .btn-star svg {
+        color: var(--amber);
+        flex: none;
+      }
+      .btn-star-count {
+        padding-left: 8px;
+        border-left: 1px solid currentColor;
+        opacity: 0.85;
+        font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+        font-size: 0.85em;
+        font-variant-numeric: tabular-nums;
       }
       .hero-note {
         margin-top: 14px;
@@ -1758,10 +1813,19 @@
           padding: 0 12px;
           font-size: 14px;
         }
-        .final .cta .btn-primary {
+        .final .cta .btn-primary,
+        .final .cta .btn-star {
           grid-column: 1 / -1;
           height: 46px;
           font-size: 15px;
+        }
+        .star-callout {
+          padding: 18px 18px;
+          border-radius: 18px;
+        }
+        .star-callout .btn {
+          width: 100%;
+          justify-content: center;
         }
         .support-card {
           padding: 22px 20px;
@@ -1772,6 +1836,44 @@
           justify-content: center;
           height: 44px;
         }
+      }
+
+      /* Star Support Callout */
+      .star-callout {
+        margin-top: 22px;
+        padding: 18px 22px;
+        border-radius: 18px;
+        border: 1px solid color-mix(in srgb, var(--amber) 34%, var(--border));
+        background: radial-gradient(360px 160px at 100% 0%, color-mix(in srgb, var(--amber) 12%, transparent), transparent 70%),
+          var(--card);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px 24px;
+        flex-wrap: wrap;
+      }
+      .star-callout-copy {
+        flex: 1 1 320px;
+        min-width: 0;
+      }
+      .star-callout-copy strong {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 15px;
+        color: var(--text);
+      }
+      .star-callout-copy strong svg {
+        width: 16px;
+        height: 16px;
+        color: var(--amber);
+        flex: none;
+      }
+      .star-callout-copy p {
+        margin: 5px 0 0;
+        font-size: 13.5px;
+        line-height: 1.6;
+        color: var(--muted);
       }
 
       /* Support banner */
@@ -1916,7 +2018,6 @@
           <a href="#science"><span lang="zh-TW">計算原理</span><span lang="zh-CN">计算原理</span><span lang="en">The Science</span></a>
           <a href="#start"><span lang="zh-TW">下載安裝</span><span lang="zh-CN">下载安装</span><span lang="en">Download</span></a>
           <a href="#support" class="nav-support">☕ <span lang="zh-TW">贊助</span><span lang="zh-CN">赞助</span><span lang="en">Support</span></a>
-          <a href="https://github.com/chiehmin/miband-pulse" target="_blank" rel="noopener">GitHub</a>
         </div>
         <div class="nav-actions">
           <div class="lang-switcher" id="langSwitcher">
@@ -1953,6 +2054,19 @@
               </button>
             </div>
           </div>
+          <a
+            class="icon-btn gh-star-btn"
+            href="https://github.com/chiehmin/miband-pulse"
+            target="_blank"
+            rel="noopener"
+            aria-label="Star MiBand Pulse on GitHub"
+            data-umami-event="nav-star-github"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.15-.02-2.09-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" /></svg>
+            <svg class="gh-star-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.2 2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.15l-5.87 3.09 1.12-6.53-4.74-4.62 6.56-.95L12 2.2Z" /></svg>
+            <span class="gh-star-label">Star</span>
+            <span class="gh-star-count" data-gh-stars hidden></span>
+          </a>
         </div>
       </div>
     </nav>
@@ -1994,6 +2108,17 @@
           <a class="btn btn-ghost" href="./demo/" data-demo-base="./demo/" data-umami-event="open-demo-hero">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3" /></svg>
             <span lang="zh-TW">立即試玩 Demo</span><span lang="zh-CN">立即试玩 Demo</span><span lang="en">Try live demo</span>
+          </a>
+          <a
+            class="btn btn-star"
+            href="https://github.com/chiehmin/miband-pulse"
+            target="_blank"
+            rel="noopener"
+            data-umami-event="hero-star-github"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.2 2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.15l-5.87 3.09 1.12-6.53-4.74-4.62 6.56-.95L12 2.2Z" /></svg>
+            <span lang="zh-TW">到 GitHub 按星星</span><span lang="zh-CN">去 GitHub 点星</span><span lang="en">Star on GitHub</span>
+            <span class="btn-star-count" data-gh-stars hidden></span>
           </a>
         </div>
         <div class="hero-note">
@@ -2728,6 +2853,33 @@
           </div>
         </div>
 
+        <div class="star-callout reveal">
+          <div class="star-callout-copy">
+            <strong>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.2 2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.15l-5.87 3.09 1.12-6.53-4.74-4.62 6.56-.95L12 2.2Z" /></svg>
+              <span lang="zh-TW">喜歡 MiBand Pulse，或正在等 App Store 上架嗎？</span>
+              <span lang="zh-CN">喜欢 MiBand Pulse，或正在等 App Store 上架吗？</span>
+              <span lang="en">Like MiBand Pulse, or waiting for the App Store release?</span>
+            </strong>
+            <p>
+              <span lang="zh-TW">歡迎到 GitHub 點一顆 Star 收藏支持——你的星星是持續免費無廣告維護最大的動力，也方便日後隨時回來追蹤新版本與新裝置相容。</span>
+              <span lang="zh-CN">欢迎去 GitHub 点一颗 Star 收藏支持——你的星星是持续免费无广告维护最大的动力，也方便日后随时回来追踪新版本与新设备适配。</span>
+              <span lang="en">Star us on GitHub to support the project — MiBand Pulse is free and ad-free, and starring keeps it bookmarked while helping more Mi Band users discover it.</span>
+            </p>
+          </div>
+          <a
+            class="btn btn-star btn-sm"
+            href="https://github.com/chiehmin/miband-pulse"
+            target="_blank"
+            rel="noopener"
+            data-umami-event="download-star-github"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.2 2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.15l-5.87 3.09 1.12-6.53-4.74-4.62 6.56-.95L12 2.2Z" /></svg>
+            <span lang="zh-TW">到 GitHub 按星星</span><span lang="zh-CN">去 GitHub 点星</span><span lang="en">Star on GitHub</span>
+            <span class="btn-star-count" data-gh-stars hidden></span>
+          </a>
+        </div>
+
         <!-- Nightly Preview Channel (collapsed by default so regular users stay on Stable) -->
         <details class="nightly-box reveal" id="nightly-channel">
           <summary>
@@ -3023,6 +3175,17 @@
             </a>
             <a class="btn btn-ghost" href="./demo/" data-demo-base="./demo/" data-umami-event="open-demo-footer"><span lang="zh-TW">開啟 Demo</span><span lang="zh-CN">打开 Demo</span><span lang="en">Open Demo</span></a>
             <a class="btn btn-ghost" href="https://github.com/chiehmin/miband-pulse/wiki" target="_blank" rel="noopener"><span lang="zh-TW">演算法 Wiki</span><span lang="zh-CN">算法 Wiki</span><span lang="en">Formulas Wiki</span></a>
+            <a
+              class="btn btn-star"
+              href="https://github.com/chiehmin/miband-pulse"
+              target="_blank"
+              rel="noopener"
+              data-umami-event="footer-star-github"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.2 2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.15l-5.87 3.09 1.12-6.53-4.74-4.62 6.56-.95L12 2.2Z" /></svg>
+              <span lang="zh-TW">到 GitHub 按星星</span><span lang="zh-CN">去 GitHub 点星</span><span lang="en">Star on GitHub</span>
+              <span class="btn-star-count" data-gh-stars hidden></span>
+            </a>
           </div>
         </div>
 
@@ -3336,6 +3499,52 @@
           window.addEventListener('load', function () {
             setTimeout(refreshReleaseLinks, 300);
           });
+        }
+
+        var starEls = Array.prototype.slice.call(document.querySelectorAll('[data-gh-stars]'));
+        if (starEls.length && typeof fetch === 'function') {
+          var STAR_KEY = 'mp-gh-stars-v1';
+          var formatStars = function (n) {
+            return n >= 1000
+              ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k'
+              : String(n);
+          };
+          var renderStars = function (n) {
+            if (typeof n !== 'number' || !isFinite(n) || n <= 0) return;
+            var label = formatStars(Math.floor(n));
+            starEls.forEach(function (el) {
+              el.textContent = label;
+              el.hidden = false;
+            });
+          };
+          var cachedStars = null;
+          try {
+            var rawStars = localStorage.getItem(STAR_KEY);
+            if (rawStars) cachedStars = JSON.parse(rawStars);
+          } catch (_) {}
+          if (cachedStars && typeof cachedStars.count === 'number') {
+            renderStars(cachedStars.count);
+          }
+          if (!cachedStars || !cachedStars.ts || Date.now() - cachedStars.ts > 1800000) {
+            fetch('https://api.github.com/repos/chiehmin/miband-pulse', {
+              headers: { Accept: 'application/vnd.github+json' },
+            })
+              .then(function (r) {
+                return r.ok ? r.json() : null;
+              })
+              .then(function (data) {
+                if (data && typeof data.stargazers_count === 'number') {
+                  renderStars(data.stargazers_count);
+                  try {
+                    localStorage.setItem(
+                      STAR_KEY,
+                      JSON.stringify({ count: data.stargazers_count, ts: Date.now() }),
+                    );
+                  } catch (_) {}
+                }
+              })
+              .catch(function () {});
+          }
         }
 
         // The demo used to live at /miband-pulse/; unregister ONLY old SWs scoped under /miband-pulse/
