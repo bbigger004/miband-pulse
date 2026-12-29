@@ -28,11 +28,10 @@ describe('Landing page (site/index.html) multi-language i18n parity', () => {
     expect(siteHtml).toContain('data-lang-option="en"');
   });
 
-  it('preserves latest version & IPA placeholders across pills and all 3 languages', () => {
-    expect(siteHtml.match(/__LATEST_VERSION__/g) ?? []).toHaveLength(1);
+  it('preserves latest APK & IPA version placeholders across pills and all 3 languages', () => {
+    expect(siteHtml.match(/__LATEST_APK_VERSION__/g) ?? []).toHaveLength(4);
     expect(siteHtml.match(/__LATEST_IPA_VERSION__/g) ?? []).toHaveLength(4);
-    expect(siteHtml).not.toContain('__LATEST_APK_VERSION__');
-    expect(siteHtml).not.toContain('__LATEST_APK_URL__');
+    expect(siteHtml).toContain('__LATEST_APK_URL__');
     expect(siteHtml).toContain('__LATEST_IPA_URL__');
   });
 

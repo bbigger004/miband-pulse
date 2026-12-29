@@ -75,7 +75,7 @@ export const SEO_GUIDES = [
               'MiBand Pulse 是獨立運作的手機 App，不需要架 NAS 或伺服器，也不經任何開發者中繼站：',
             ],
             bullets: [
-              'Android：直接前往 Google Play 商店下載安裝，並享有自動更新。',
+              'Android：推薦前往 Google Play 商店安裝（享自動更新）；無商店裝置也可於官網直接下載正式簽章 APK 側載。',
               'iOS：透過免費 Apple ID 搭配 AltStore 加入官方軟體源，一鍵側載安裝 IPA。',
               '打開「設定 → 小米運動健康帳號」登入（支援台灣/新加坡、中國大陸、歐洲、美國等全區），幾秒內拉出今日數據，背景自動補齊 60 天基準線。',
             ],
@@ -146,7 +146,7 @@ export const SEO_GUIDES = [
               'MiBand Pulse 是独立运行的手机 App，不需要 NAS 或服务器，也不经过任何开发者中转站：',
             ],
             bullets: [
-              'Android：直接前往 Google Play 商店下载安装，并支持自动更新。',
+              'Android：推荐前往 Google Play 商店安装（享自动更新）；无商店设备（如中国大陆设备）也可在官网直接下载正式签名 APK 侧载。',
               'iOS：用免费 Apple ID 搭配 AltStore 添加官方软件源，一键侧载安装 IPA。',
               '打开「设置 → 小米运动健康账号」登录（支持中国大陆、台湾/新加坡、欧洲、美国等全区），几秒拉出今日数据，后台自动补齐 60 天基线。',
             ],
@@ -217,7 +217,7 @@ export const SEO_GUIDES = [
               'Everything runs locally on your phone with direct HTTPS to official Xiaomi endpoints — no NAS or cloud server required:',
             ],
             bullets: [
-              'Android: Install directly from Google Play with automatic updates.',
+              'Android: Install from Google Play for automatic updates, or sideload the standalone signed APK directly from the website on devices without Google Play.',
               'iOS: Add the official AltStore source and sideload the unsigned IPA with a free Apple ID.',
               'Sign in to your Mi Fitness account inside Settings (supports Global/SG, China, EU, US, RU & IN shards) to sync today in seconds and backfill a 60-day baseline automatically.',
             ],

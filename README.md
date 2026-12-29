@@ -87,16 +87,17 @@ Install MiBand Pulse directly on your phone. Your 155-day HR/SpO₂/stress histo
 | Platform | Store Status | How to Get It |
 | :--- | :--- | :--- |
 | **Web Live Demo** | Instant preview (no install) | [Stable Demo](https://cmwang.dev/miband-pulse/demo/) · [Nightly Demo](https://cmwang.dev/miband-pulse/demo/nightly/) |
-| **Android** | 🟢 **Available on Google Play** | [Get it on Google Play](https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse) |
+| **Android** | 🟢 **Available on Google Play** | [Google Play](https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse) · [Sideload APK](#android) |
 | **iOS** | 🟡 **App Store Coming Soon** | [Sideload via AltStore / IPA](#ios) |
 | **Desktop / NAS** | Optional self-hosted Web App | [Self-Hosting Guide (Wiki)](https://github.com/chiehmin/miband-pulse/wiki/Architecture-and-Self-Hosting) |
 
 <a id="android"></a>
 
 ### Android
-- 👉 **[Get it on Google Play](https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse)**
-- Requires Android 7.0+. Updates automatically through Google Play while keeping all health history locally on your phone.
-- *If migrating from an earlier sideloaded build, uninstall it first before installing from Google Play due to different signing keys (your data syncs back automatically after signing in).*
+- 👉 **[Get it on Google Play](https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse)** *(recommended — automatic updates)*
+- 📦 **Sideload (devices without Google Play):** [Download Latest Signed APK](https://github.com/chiehmin/miband-pulse/releases/latest) *(notifies in-app on new versions and upgrades in place over prior APK builds)*
+- Requires Android 7.0+. All health history stays locally on your phone.
+- *Note: Google Play and GitHub APK builds use different signing keys — uninstall before switching between them (your data syncs back automatically after signing in).*
 
 <a id="ios"></a>
 
@@ -111,11 +112,12 @@ Install MiBand Pulse directly on your phone. Your 155-day HR/SpO₂/stress histo
 3. MiBand Pulse auto-detects your regional Mi Health shard (e.g. `sg`, `cn`, `us`, `de`, `ru`, `i2`), pulls today's metrics in seconds, and finishes a **60-day background backfill** for your personal baselines.
 
 <details>
-<summary><b>🧪 Nightly Builds (Pre-release Testing)</b> — iOS AltStore &amp; Web Demo Nightly</summary>
+<summary><b>🧪 Nightly Builds (Pre-release Testing)</b> — Android APK, iOS AltStore &amp; Web Demo Nightly</summary>
 
 Nightly builds are published automatically after passing CI + Android Emulator smoke tests, display `vX.Y.Z-nightly+<sha>` in Settings, and never affect stable updates:
 - **Web Demo Nightly** *(live preview of `main`)*: https://cmwang.dev/miband-pulse/demo/nightly/
 - **Nightly Pre-release:** https://github.com/chiehmin/miband-pulse/releases/tag/nightly
+- **Android Nightly (APK):** [`miband-pulse-nightly-android.apk`](https://github.com/chiehmin/miband-pulse/releases/download/nightly/miband-pulse-nightly-android.apk)
 - **iOS Nightly (AltStore):** [One-Tap Nightly Channel on Website](https://cmwang.dev/miband-pulse/#nightly-channel) · Direct IPA: [`miband-pulse-nightly-ios-unsigned.ipa`](https://github.com/chiehmin/miband-pulse/releases/download/nightly/miband-pulse-nightly-ios-unsigned.ipa)
 - **iOS Nightly AltStore Source URL** *(AltStore → Sources → `+`)*:
   ```text

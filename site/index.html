@@ -1602,7 +1602,7 @@
         padding-top: 16px;
         border-top: 1px solid var(--border);
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 14px;
       }
       @media (max-width: 900px) {
@@ -2444,7 +2444,7 @@
           </div>
           <div class="step reveal">
             <h3><span lang="zh-TW">安裝手機 App</span><span lang="zh-CN">安装手机 App</span><span lang="en">Install the App</span></h3>
-            <p><span lang="zh-TW">從 Google Play 下載 Android 版，或透過 AltStore 安裝 iOS 版，一分鐘搞定。</span><span lang="zh-CN">从 Google Play 下载 Android 版，或通过 AltStore 安装 iOS 版，一分钟搞定。</span><span lang="en">Install on Android from Google Play, or on iOS via AltStore, in minutes.</span></p>
+            <p><span lang="zh-TW">從 Google Play 下載 Android 版（或側載 APK），iOS 可透過 AltStore／IPA 安裝。</span><span lang="zh-CN">从 Google Play 下载 Android 版（或侧载 APK），iOS 可通过 AltStore／IPA 安装。</span><span lang="en">Install on Android from Google Play (or sideload the APK), or on iOS via AltStore / IPA.</span></p>
           </div>
           <div class="step reveal">
             <h3><span lang="zh-TW">登入小米帳號</span><span lang="zh-CN">登录小米账号</span><span lang="en">Link Mi account</span></h3>
@@ -2594,9 +2594,9 @@
           <div class="eyebrow"><span lang="zh-TW">下載與快速開始</span><span lang="zh-CN">下载与快速开始</span><span lang="en">Download &amp; quick start</span></div>
           <h2><span lang="zh-TW">在手機上下載安裝，馬上開用</span><span lang="zh-CN">在手机上下载安装，立刻开启</span><span lang="en">Install on your phone in minutes</span></h2>
           <p class="sub">
-            <span lang="zh-TW"><strong>Android 已於 Google Play 正式上架；App Store 上架準備中。</strong>iOS 正式上架前可先透過 AltStore 側載體驗，資料全留手機本機。</span>
-            <span lang="zh-CN"><strong>Android 已在 Google Play 正式上架；App Store 上架准备中。</strong>iOS 正式上架前可先通过 AltStore 侧载体验，数据全留手机本地。</span>
-            <span lang="en"><strong>Now live on Google Play for Android; App Store coming soon.</strong> Preview on iOS via AltStore in the meantime — all data stays on your phone.</span>
+            <span lang="zh-TW"><strong>Android 已於 Google Play 正式上架，並保留獨立 APK 側載；App Store 上架準備中</strong>，iOS 可先透過 AltStore／IPA 側載體驗，資料全留手機本機。</span>
+            <span lang="zh-CN"><strong>Android 已在 Google Play 正式上架，并保留独立 APK 侧载；App Store 上架准备中</strong>，iOS 可先通过 AltStore／IPA 侧载体验，数据全留手机本地。</span>
+            <span lang="en"><strong>Now live on Google Play for Android (with standalone APK sideloading); App Store coming soon</strong> — preview on iOS via AltStore / IPA in the meantime.</span>
           </p>
         </div>
 
@@ -2611,7 +2611,7 @@
                   </span>
                   <span>Android</span>
                 </h3>
-                <span class="ver-pill" data-latest-version>__LATEST_VERSION__</span>
+                <span class="ver-pill" data-latest-apk-version>__LATEST_APK_VERSION__</span>
               </div>
               <div class="store-notice is-live">
                 <span class="store-notice-main">
@@ -2621,16 +2621,16 @@
                 <span class="store-tag is-live"><span class="sdot" aria-hidden="true"></span><span lang="zh-TW">已上架</span><span lang="zh-CN">已上架</span><span lang="en">Available</span></span>
               </div>
               <p class="platform-desc">
-                <span lang="zh-TW">透過 <strong>Google Play 商店</strong>直接安裝，歷史紀錄保存在手機本機，日後有新版會自動更新。</span>
-                <span lang="zh-CN">通过 <strong>Google Play 商店</strong>直接安装，历史记录保存在手机本地，日后有新版会自动更新。</span>
-                <span lang="en">Install directly from <strong>Google Play</strong> — all history stays on your phone with automatic store updates.</span>
+                <span lang="zh-TW">推薦透過 <strong>Google Play</strong> 直接安裝並享自動更新；無法使用商店時也可直接下載獨立 <code>.apk</code> 側載安裝，所有資料均留在本機。</span>
+                <span lang="zh-CN">推荐通过 <strong>Google Play</strong> 直接安装并享自动更新；无法使用商店（如中国大陆设备）时也可直接下载独立 <code>.apk</code> 侧载安装，所有数据均留在本地。</span>
+                <span lang="en">Install from <strong>Google Play</strong> for automatic updates, or sideload the standalone signed <code>.apk</code> on devices without Google Play — all data stays on your phone.</span>
               </p>
               <ul class="mini-steps">
                 <li>
                   <span class="n">1</span>
-                  <span lang="zh-TW">點擊下方按鈕前往 <strong>Google Play</strong> 安裝</span>
-                  <span lang="zh-CN">点击下方按钮前往 <strong>Google Play</strong> 安装</span>
-                  <span lang="en">Tap below to install from <strong>Google Play</strong></span>
+                  <span lang="zh-TW">點擊下方 <strong>Google Play</strong> 安裝（無商店請改點 <strong>下載 APK</strong> 並允許安裝）</span>
+                  <span lang="zh-CN">点击下方 <strong>Google Play</strong> 安装（无商店请改点 <strong>下载 APK</strong> 并允许安装）</span>
+                  <span lang="en">Tap <strong>Google Play</strong> below (or <strong>Download APK</strong> to sideload)</span>
                 </li>
                 <li>
                   <span class="n">2</span>
@@ -2640,9 +2640,9 @@
                 </li>
                 <li>
                   <span class="n">3</span>
-                  <span lang="zh-TW">自動同步並於背景補齊 60 天基準線，後續由商店自動更新</span>
-                  <span lang="zh-CN">自动同步并在后台补齐 60 天基线，后续由商店自动更新</span>
-                  <span lang="en">Syncs and backfills a 60-day baseline; updates stay automatic</span>
+                  <span lang="zh-TW">自動補齊 60 天基準線；商店版自動更新，APK 版於 App 內提醒</span>
+                  <span lang="zh-CN">自动补齐 60 天基线；商店版自动更新，APK 版在 App 内提醒</span>
+                  <span lang="en">Backfills a 60-day baseline; store auto-updates, APK notifies in-app</span>
                 </li>
               </ul>
             </div>
@@ -2658,17 +2658,32 @@
                   data-umami-event="open-google-play"
                 >
                   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814 13.792 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.33V3.144c0-.523.23-.993.609-1.33Zm10.89 10.893 2.302 2.302-10.937 6.333 8.635-8.635Zm3.199-3.198 2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491ZM5.864 2.658 16.8 8.99l-2.302 2.302-8.634-8.634Z" /></svg>
-                  <span lang="zh-TW">前往 Google Play 下載</span>
-                  <span lang="zh-CN">前往 Google Play 下载</span>
-                  <span lang="en">Get it on Google Play</span>
+                  <span lang="zh-TW">前往 Google Play</span>
+                  <span lang="zh-CN">前往 Google Play</span>
+                  <span lang="en">Get on Google Play</span>
+                </a>
+                <a
+                  id="android-apk-btn"
+                  class="btn btn-ghost btn-sm"
+                  href="__LATEST_APK_URL__"
+                  data-umami-event="download-android-apk"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                  <span lang="zh-TW">下載 APK（<span data-latest-apk-version>__LATEST_APK_VERSION__</span>）</span>
+                  <span lang="zh-CN">下载 APK（<span data-latest-apk-version>__LATEST_APK_VERSION__</span>）</span>
+                  <span lang="en">Download APK (<span data-latest-apk-version>__LATEST_APK_VERSION__</span>)</span>
                 </a>
               </div>
               <div class="platform-foot">
                 <span>Android 7.0+</span>
                 <span>·</span>
                 <a href="https://github.com/chiehmin/miband-pulse/releases" target="_blank" rel="noopener">
-                  <span lang="zh-TW">更新紀錄</span><span lang="zh-CN">更新记录</span><span lang="en">Release notes</span>
+                  <span lang="zh-TW">查看歷史版本</span><span lang="zh-CN">查看历史版本</span><span lang="en">All releases</span>
                 </a>
+                <span>·</span>
+                <span lang="zh-TW">商店版與 APK 簽章不同，切換需先移除</span>
+                <span lang="zh-CN">商店版与 APK 签名不同，切换需先卸载</span>
+                <span lang="en">Separate signing keys — uninstall before switching</span>
               </div>
             </div>
           </div>
@@ -2777,9 +2792,9 @@
             <div class="nightly-summary-copy">
               <div class="nightly-summary-title">
                 <span class="nightly-pill">Nightly</span>
-                <span lang="zh-TW">搶先體驗測試通道（AltStore · 網頁 Demo）</span>
-                <span lang="zh-CN">抢先体验测试通道（AltStore · 网页 Demo）</span>
-                <span lang="en">Nightly Preview (AltStore · Web Demo)</span>
+                <span lang="zh-TW">搶先體驗測試通道（APK · AltStore · 網頁 Demo）</span>
+                <span lang="zh-CN">抢先体验测试通道（APK · AltStore · 网页 Demo）</span>
+                <span lang="en">Nightly Preview (APK · AltStore · Web Demo)</span>
               </div>
               <p>
                 <span lang="zh-TW">一般使用者請安裝上方正式版；想搶先試用新功能再展開此區。</span>
@@ -2793,6 +2808,36 @@
           </summary>
 
           <div class="nightly-grid">
+            <!-- Android Nightly -->
+            <div class="nightly-col">
+              <div>
+                <h3>Android Nightly (APK)</h3>
+                <p>
+                  <span lang="zh-TW">獨立簽章預覽版，可直接覆蓋舊版 APK 升級並保留本機資料（與 Google Play 版簽章不同）。</span>
+                  <span lang="zh-CN">独立签名预览版，可直接覆盖旧版 APK 升级并保留本地数据（与 Google Play 版签名不同）。</span>
+                  <span lang="en">Standalone signed preview APK; upgrades over prior APK builds in place (separate key from Google Play).</span>
+                </p>
+              </div>
+              <div class="platform-actions">
+                <div class="platform-btns">
+                  <a
+                    class="btn btn-violet btn-xs"
+                    href="https://github.com/chiehmin/miband-pulse/releases/download/nightly/miband-pulse-nightly-android.apk"
+                    data-umami-event="download-android-nightly-apk"
+                  >
+                    <span lang="zh-TW">下載 Nightly APK</span><span lang="zh-CN">下载 Nightly APK</span><span lang="en">Download Nightly APK</span>
+                  </a>
+                </div>
+                <div class="platform-foot">
+                  <span>Android 7.0+</span>
+                  <span>·</span>
+                  <a href="https://github.com/chiehmin/miband-pulse/releases/tag/nightly" target="_blank" rel="noopener">
+                    <span lang="zh-TW">查看建置紀錄</span><span lang="zh-CN">查看构建记录</span><span lang="en">Build notes</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
             <!-- iOS Nightly -->
             <div class="nightly-col">
               <div>
@@ -2993,9 +3038,9 @@
                 <span lang="en">Do I need a server? Are my Xiaomi credentials or health data sent to third parties?</span>
               </summary>
               <p>
-                <span lang="zh-TW">不需要伺服器，Android 從 Google Play 安裝、iOS 透過 AltStore 安裝 IPA 即可在手機本機獨立運作。小米登入憑證加密存放於 Android Keystore 或 iOS 僅限本機 Keychain，僅直連小米官方端點（account.xiaomi.com 與 *.hlth.io.mi.com），所有健康資料絕不經過任何開發者伺服器。若需要 24 小時背景同步或家人多帳號，也可選配 Docker 自架。</span>
-                <span lang="zh-CN">不需要服务器，Android 从 Google Play 安装、iOS 通过 AltStore 安装 IPA 即可在手机本地独立运行。小米登录凭证加密保存在 Android Keystore 或 iOS 仅限本地 Keychain，仅直连小米官方接口（account.xiaomi.com 与 *.hlth.io.mi.com），健康数据绝不经过任何开发者服务器。如需 24 小时后台同步或家庭多账号，也可选配 Docker 自建。</span>
-                <span lang="en">No server is needed — install from Google Play on Android or via AltStore (IPA) on iOS, and everything runs locally on your phone. Credentials are encrypted in Android Keystore or local-only iOS Keychain and connect strictly to official Xiaomi endpoints (account.xiaomi.com and *.hlth.io.mi.com) with zero developer health servers. Optional Docker self-hosting is also available for 24/7 sync.</span>
+                <span lang="zh-TW">不需要伺服器，Android 從 Google Play 安裝（或直接下載 APK 側載）、iOS 透過 AltStore 安裝 IPA 即可在手機本機獨立運作。小米登入憑證加密存放於 Android Keystore 或 iOS 僅限本機 Keychain，僅直連小米官方端點（account.xiaomi.com 與 *.hlth.io.mi.com），所有健康資料絕不經過任何開發者伺服器。若需要 24 小時背景同步或家人多帳號，也可選配 Docker 自架。</span>
+                <span lang="zh-CN">不需要服务器，Android 从 Google Play 安装（或直接下载 APK 侧载）、iOS 通过 AltStore 安装 IPA 即可在手机本地独立运行。小米登录凭证加密保存在 Android Keystore 或 iOS 仅限本地 Keychain，仅直连小米官方接口（account.xiaomi.com 与 *.hlth.io.mi.com），健康数据绝不经过任何开发者服务器。如需 24 小时后台同步或家庭多账号，也可选配 Docker 自建。</span>
+                <span lang="en">No server is needed — install from Google Play on Android (or sideload the APK) or via AltStore (IPA) on iOS, and everything runs locally on your phone. Credentials are encrypted in Android Keystore or local-only iOS Keychain and connect strictly to official Xiaomi endpoints (account.xiaomi.com and *.hlth.io.mi.com) with zero developer health servers. Optional Docker self-hosting is also available for 24/7 sync.</span>
               </p>
             </details>
 
@@ -3288,11 +3333,15 @@
         }
         syncHashDetails();
         window.addEventListener('hashchange', syncHashDetails);
-        // Keep direct IPA link & version badges fresh from GitHub Releases even between Pages rebuilds.
-        function applyReleaseLinks(ver, ipaUrl, ipaVer) {
-          if (ver) {
-            document.querySelectorAll('[data-latest-version]').forEach(function (el) {
-              el.textContent = ver;
+        // Keep direct APK / IPA links & version badges fresh from GitHub Releases even between Pages rebuilds.
+        function applyReleaseLinks(apkUrl, apkVer, ipaUrl, ipaVer) {
+          var apkBtn = document.getElementById('android-apk-btn');
+          if (apkBtn && apkUrl && /^https:\/\/github\.com\/chiehmin\/miband-pulse\/releases\/download\//.test(apkUrl)) {
+            apkBtn.href = apkUrl;
+          }
+          if (apkVer) {
+            document.querySelectorAll('[data-latest-apk-version]').forEach(function (el) {
+              el.textContent = apkVer;
             });
           }
           var ipaLink = document.getElementById('ios-ipa-link');
@@ -3305,7 +3354,7 @@
             });
           }
         }
-        var REL_CACHE_KEY = 'mp-site-latest-release-v2';
+        var REL_CACHE_KEY = 'mp-site-latest-release-v3';
         var REL_CACHE_TTL_MS = 15 * 60 * 1000;
         function refreshReleaseLinks() {
           try {
@@ -3313,7 +3362,7 @@
             if (cachedRaw) {
               var cached = JSON.parse(cachedRaw);
               if (cached && Date.now() - cached.ts < REL_CACHE_TTL_MS) {
-                applyReleaseLinks(cached.ver, cached.ipaUrl, cached.ipaVer);
+                applyReleaseLinks(cached.apkUrl, cached.apkVer, cached.ipaUrl, cached.ipaVer);
                 return;
               }
             }
@@ -3328,16 +3377,21 @@
               if (!rel || !Array.isArray(rel.assets)) return;
               var tag = String(rel.tag_name || '').trim();
               var ver = tag ? (tag.charAt(0).toLowerCase() === 'v' ? tag : 'v' + tag) : '';
+              var apk = rel.assets.find(function (a) {
+                return a && typeof a.name === 'string' && /\.apk$/i.test(a.name);
+              });
               var ipa = rel.assets.find(function (a) {
                 return a && typeof a.name === 'string' && /\.ipa$/i.test(a.name);
               });
+              var apkUrl = apk && apk.browser_download_url;
+              var apkVer = apk ? ver : '';
               var ipaUrl = ipa && ipa.browser_download_url;
               var ipaVer = ipa ? ver : '';
-              applyReleaseLinks(ver, ipaUrl, ipaVer);
+              applyReleaseLinks(apkUrl, apkVer, ipaUrl, ipaVer);
               try {
                 sessionStorage.setItem(
                   REL_CACHE_KEY,
-                  JSON.stringify({ ts: Date.now(), ver: ver, ipaUrl: ipaUrl, ipaVer: ipaVer }),
+                  JSON.stringify({ ts: Date.now(), apkUrl: apkUrl, apkVer: apkVer, ipaUrl: ipaUrl, ipaVer: ipaVer }),
                 );
               } catch (_) {}
             })

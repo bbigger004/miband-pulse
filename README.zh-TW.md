@@ -87,16 +87,17 @@
 | 平台 | 商店狀態 | 取得方式 |
 | :--- | :--- | :--- |
 | **Web 線上試玩** | 免安裝立即可用 | [正式版 Demo](https://cmwang.dev/miband-pulse/demo/) · [Nightly Demo](https://cmwang.dev/miband-pulse/demo/nightly/) |
-| **Android** | 🟢 **Google Play 已上架** | [前往 Google Play 下載](https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse) |
+| **Android** | 🟢 **Google Play 已上架** | [Google Play 下載](https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse) · [獨立 APK 側載](#android) |
 | **iOS** | 🟡 **App Store 上架準備中** | [透過 AltStore / IPA 側載](#ios) |
 | **桌面端 / NAS** | 選配自架 Web App | [自架部署指南 (Wiki)](https://github.com/chiehmin/miband-pulse/wiki/Architecture-and-Self-Hosting-zh-TW) |
 
 <a id="android"></a>
 
 ### Android
-- 👉 **[前往 Google Play 下載](https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse)**
-- 支援 Android 7.0+，透過 Google Play 自動接收新版更新，所有歷史紀錄皆保存在手機本機。
-- *若先前曾自行安裝過舊版，因簽章金鑰不同，切換至 Google Play 前請先移除舊版再安裝（重新登入小米帳號即可自動同步回補資料）。*
+- 👉 **[前往 Google Play 下載](https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse)** *（推薦 — 支援自動更新）*
+- 📦 **側載安裝（無 Google Play 裝置）：** [前往 GitHub Releases 下載最新正式簽章 APK](https://github.com/chiehmin/miband-pulse/releases/latest) *（新版會於 App 內提醒，可直接覆蓋舊版 APK 升級）*
+- 支援 Android 7.0+，所有歷史紀錄皆保存在手機本機。
+- *提醒：Google Play 版與 GitHub APK 版簽章金鑰不同，互相切換前請先移除舊版再安裝（重新登入小米帳號即可自動同步回補資料）。*
 
 <a id="ios"></a>
 
@@ -111,11 +112,12 @@
 3. 系統會優先快速探測所屬小米區域節點（如台灣落在 `sg`），幾秒內拉出「今日」數據後，於背景自動補齊 **60 天歷史基準線**。
 
 <details>
-<summary><b>🧪 Nightly 測試版（搶先體驗／發版前實測）</b> — iOS AltStore &amp; 網頁 Nightly Demo</summary>
+<summary><b>🧪 Nightly 測試版（搶先體驗／發版前實測）</b> — Android APK、iOS AltStore &amp; 網頁 Nightly Demo</summary>
 
 Nightly 預覽版在通過 CI 與 Android 模擬器開機測試後自動發佈，設定頁會標示 `vX.Y.Z-nightly+<sha>`，完全不影響正式版更新：
 - **網頁版 Nightly Demo** *（即時預覽 `main` 最新介面）*：https://cmwang.dev/miband-pulse/demo/nightly/
 - **Nightly Pre-release 頁面：** https://github.com/chiehmin/miband-pulse/releases/tag/nightly
+- **Android Nightly（APK）：** [`miband-pulse-nightly-android.apk`](https://github.com/chiehmin/miband-pulse/releases/download/nightly/miband-pulse-nightly-android.apk)
 - **iOS Nightly（AltStore）：** [官網 Nightly 通道一鍵加入](https://cmwang.dev/miband-pulse/#nightly-channel) · 直接下載 IPA：[`miband-pulse-nightly-ios-unsigned.ipa`](https://github.com/chiehmin/miband-pulse/releases/download/nightly/miband-pulse-nightly-ios-unsigned.ipa)
 - **iOS Nightly AltStore 軟體源網址** *（於 AltStore → 軟體源 → `+` 貼上即可）*：
   ```text

@@ -7,6 +7,8 @@ import { NIGHTLY_SOURCE_URL, SOURCE_URL } from './generate-altstore-source.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse';
+const NIGHTLY_APK_URL =
+  'https://github.com/chiehmin/miband-pulse/releases/download/nightly/miband-pulse-nightly-android.apk';
 
 const USER_FACING_FILES = [
   'site/index.html',
@@ -34,12 +36,18 @@ describe('Store & AltStore distribution links across landing page and READMEs', 
     expect(readmeZhCn).toContain(PLAY_STORE_URL);
   });
 
-  it('removes Obtainium and direct APK download references from public site pages, SEO guides, and READMEs', () => {
+  it('keeps Obtainium removed from public site pages, SEO guides, and READMEs while preserving direct APK sideload links', () => {
     for (const relPath of USER_FACING_FILES) {
       const content = readFileSync(join(root, relPath), 'utf8');
       expect(content, `${relPath} must not reference Obtainium`).not.toMatch(/obtainium|imranr/i);
-      expect(content, `${relPath} must not reference APK downloads`).not.toMatch(/\.apk\b|\bapk\b/i);
     }
+
+    expect(siteHtml).toContain('id="android-apk-btn"');
+    expect(siteHtml).toContain('__LATEST_APK_URL__');
+    expect(siteHtml).toContain(NIGHTLY_APK_URL);
+    expect(readmeEn).toContain(NIGHTLY_APK_URL);
+    expect(readmeZhTw).toContain(NIGHTLY_APK_URL);
+    expect(readmeZhCn).toContain(NIGHTLY_APK_URL);
   });
 
   it('leaves App Store external URL unset (Coming Soon) and omits private Play Internal testing links', () => {
