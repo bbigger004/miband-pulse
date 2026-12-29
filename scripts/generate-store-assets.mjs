@@ -358,7 +358,7 @@ try {
     for (const [lang, subdir] of [['zh-TW', 'phone'], ['en', 'phone-en']]) {
       for (const sc of SCENARIOS) {
         await captureAppView(cdp, {
-          baseUrl, lang, ...sc, width: 414, height: 800, dpr: 2, mobile: true,
+          baseUrl, lang, ...sc, width: 414, height: 736, dpr: 3, mobile: true,
           outPath: join(PLAY_DIR, subdir, sc.file),
         });
       }
@@ -394,7 +394,15 @@ try {
   }
 
   if (doIos) {
-    console.log('3. Generating Apple App Store iPhone 6.9" (1320×2868) screenshots...');
+    console.log('3. Generating Apple App Store iPhone 6.3" (1206×2622, required) & 6.9" (1320×2868) screenshots...');
+    for (const [lang, subdir] of [['zh-TW', 'iphone-6.3'], ['en', 'iphone-6.3-en']]) {
+      for (const sc of SCENARIOS) {
+        await captureAppView(cdp, {
+          baseUrl, lang, ...sc, width: 402, height: 874, dpr: 3, mobile: true,
+          outPath: join(IOS_DIR, subdir, sc.file),
+        });
+      }
+    }
     for (const [lang, subdir] of [['zh-TW', 'iphone-6.9'], ['en', 'iphone-6.9-en']]) {
       for (const sc of SCENARIOS) {
         await captureAppView(cdp, {

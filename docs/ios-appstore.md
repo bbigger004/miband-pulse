@@ -32,7 +32,8 @@
   - **Identifiers → Device ID**（Analytics — 隨機安裝 UUID）
   - **Location → Coarse Location**（App Functionality — 選用戶外跑步天氣補償，0.1° 城市網格）
 - **Export Compliance**：`ITSAppUsesNonExemptEncryption = false`（僅使用標準 HTTPS/TLS）。
-- **Category**：Health & Fitness；**Age Rating**：4+。
+- **Category**：Health & Fitness；**Age Rating**：9+（因包含健康／生活方式建議 `Health or Wellness Topics = Yes`，`Medical or Treatment Information = None`）；**Regulated Medical Devices**：No；**Availability**：174 個國家／地區（排除中國大陸）。
+- **App Store 截圖**：`1206×2622`（iPhone 6.1"/6.3" Dynamic Island medium display，2026 App Store Connect 必填尺寸）與 `1320×2868`（iPhone 6.9" 選填）。
 
 ---
 

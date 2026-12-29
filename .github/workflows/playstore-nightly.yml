@@ -14,14 +14,13 @@ on:
 permissions:
   contents: read
 
-# Supersede any older queued/running nightly upload so rapid pushes only ship the latest passing main commit.
-concurrency:
-  group: playstore-nightly
-  cancel-in-progress: true
-
 jobs:
   upload-nightly:
     name: Upload Nightly Android AAB to Play Internal Testing
+    # Job-level concurrency ensures skipped workflow_run events (e.g. manual mobile.yml runs) never cancel an active nightly upload.
+    concurrency:
+      group: playstore-nightly
+      cancel-in-progress: true
     permissions:
       contents: read
       actions: read

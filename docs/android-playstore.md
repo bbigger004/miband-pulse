@@ -17,7 +17,7 @@
   - `docs/screenshots/playstore/app-icon-512.png`（`512×512` 滿版無透明角 PNG）
   - `docs/screenshots/playstore/feature-graphic-1024x500.png`（`1024×500` 繁體中文）
   - `docs/screenshots/playstore/feature-graphic-en-1024x500.png`（`1024×500` English）
-  - `docs/screenshots/playstore/phone/` 與 `phone-en/`（`828×1600`）
+  - `docs/screenshots/playstore/phone/` 與 `phone-en/`（`1242×2208`，9:16 比例，符合 Play 精選推薦最低 1080 px 規格）
   - `docs/screenshots/playstore/tablet/`（`1920×1200`）
 - **官方合規網址**：
   - 隱私權政策：`https://cmwang.dev/miband-pulse/privacy.html`
