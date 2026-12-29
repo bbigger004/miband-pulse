@@ -63,6 +63,15 @@ describe('App Store & Google Play CI/CD workflow contracts', () => {
     expect(iosAppstoreBlock).toContain('xcrun altool --upload-app');
     expect(iosAppstoreBlock).toMatch(/if:\s*always\(\)[\s\S]*AuthKey_\*\.p8/);
 
+    const archiveStart = iosAppstoreBlock.indexOf('xcodebuild archive \\');
+    const exportStart = iosAppstoreBlock.indexOf('xcodebuild -exportArchive \\', archiveStart);
+    expect(archiveStart).toBeGreaterThan(0);
+    expect(exportStart).toBeGreaterThan(archiveStart);
+    const mobileArchiveBlock = iosAppstoreBlock.slice(archiveStart, exportStart);
+    expect(mobileArchiveBlock).toContain('CODE_SIGNING_ALLOWED=NO');
+    expect(mobileArchiveBlock).not.toContain('-allowProvisioningUpdates');
+    expect(mobileArchiveBlock).not.toContain('-authenticationKeyPath');
+
     // playstore-draft runs parallel to release and strictly stages production as draft
     const playDraftBlock = mobileWorkflow.slice(playDraftIdx, releaseIdx);
     expect(playDraftBlock).toContain('needs: [verify, android]');
@@ -95,6 +104,15 @@ describe('App Store & Google Play CI/CD workflow contracts', () => {
     expect(tfWorkflow).toContain('npm run build:mobile:appstore');
     expect(tfWorkflow).toContain('xcrun altool --upload-app');
     expect(tfWorkflow).toMatch(/if:\s*always\(\)[\s\S]*AuthKey_\*\.p8/);
+
+    const archiveStart = tfWorkflow.indexOf('xcodebuild archive \\');
+    const exportStart = tfWorkflow.indexOf('xcodebuild -exportArchive \\', archiveStart);
+    expect(archiveStart).toBeGreaterThan(0);
+    expect(exportStart).toBeGreaterThan(archiveStart);
+    const tfArchiveBlock = tfWorkflow.slice(archiveStart, exportStart);
+    expect(tfArchiveBlock).toContain('CODE_SIGNING_ALLOWED=NO');
+    expect(tfArchiveBlock).not.toContain('-allowProvisioningUpdates');
+    expect(tfArchiveBlock).not.toContain('-authenticationKeyPath');
   });
 
   it('enforces automated nightly Play Store Internal Testing workflow guards and concurrency isolation', () => {
