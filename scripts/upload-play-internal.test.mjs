@@ -38,6 +38,29 @@ describe('upload-play-internal', () => {
     expect(() => parseArgs(['--aab', 'a.aab', '--track', 'production'])).toThrow(
       /Refusing to upload to track "production"/,
     );
+    expect(() =>
+      parseArgs(['--aab', 'a.aab', '--track', 'production', '--allow-production-draft']),
+    ).toThrow(/Refusing to upload to track "production"/);
+    expect(() =>
+      parseArgs(['--aab', 'a.aab', '--track', 'production', '--status', 'draft']),
+    ).toThrow(/Refusing to upload to track "production"/);
+    const prodDraft = parseArgs([
+      '--aab',
+      'a.aab',
+      '--track',
+      'production',
+      '--status',
+      'draft',
+      '--allow-production-draft',
+      '--release-name',
+      '0.2.8',
+    ]);
+    expect(prodDraft).toMatchObject({
+      track: 'production',
+      status: 'draft',
+      allowProductionDraft: true,
+      releaseName: '0.2.8',
+    });
     expect(() => parseArgs([])).toThrow(/Missing required --aab/);
   });
 
@@ -177,5 +200,85 @@ describe('upload-play-internal', () => {
 
     expect(trackStatuses).toEqual(['completed', 'draft']);
     expect(result.status).toBe('draft');
+  });
+
+  it('stages a production draft release only when allowProductionDraft=true and status=draft', async () => {
+    await expect(
+      uploadPlayInternal({
+        aabPath: '/tmp/fake.aab',
+        track: 'production',
+        status: 'completed',
+        allowProductionDraft: true,
+        serviceAccount: TEST_SA,
+      }),
+    ).rejects.toThrow(/restricted to draft status/);
+
+    await expect(
+      uploadPlayInternal({
+        aabPath: '/tmp/fake.aab',
+        track: 'production',
+        status: 'draft',
+        allowProductionDraft: false,
+        serviceAccount: TEST_SA,
+      }),
+    ).rejects.toThrow(/restricted to draft status/);
+
+    const calls = [];
+    const fetchMock = vi.fn(async (url, opts = {}) => {
+      calls.push({ url, method: opts.method, body: opts.body });
+      if (url === TEST_SA.token_uri) {
+        return new Response(JSON.stringify({ access_token: 'tok-prod-draft' }), { status: 200 });
+      }
+      if (url.endsWith('/edits')) {
+        return new Response(JSON.stringify({ id: 'edit-prod-1' }), { status: 200 });
+      }
+      if (url.includes('/bundles?uploadType=media')) {
+        return new Response(JSON.stringify({ versionCode: 208220 }), { status: 200 });
+      }
+      if (url.endsWith('/tracks/production')) {
+        return new Response(JSON.stringify({ track: 'production' }), { status: 200 });
+      }
+      if (url.endsWith('/edits/edit-prod-1:commit')) {
+        return new Response(JSON.stringify({ id: 'edit-prod-1' }), { status: 200 });
+      }
+      return new Response('unexpected', { status: 500 });
+    });
+
+    const result = await uploadPlayInternal({
+      aabPath: '/tmp/fake.aab',
+      track: 'production',
+      status: 'draft',
+      allowProductionDraft: true,
+      releaseName: '0.2.8',
+      notesZh: 'MiBand Pulse v0.2.8 正式版',
+      notesEn: 'MiBand Pulse v0.2.8 release',
+      serviceAccount: TEST_SA,
+      fetchImpl: fetchMock,
+      readFile: () => Buffer.from('FAKE_AAB_BYTES'),
+      log: () => {},
+    });
+
+    expect(result).toEqual({
+      editId: 'edit-prod-1',
+      versionCode: '208220',
+      track: 'production',
+      status: 'draft',
+    });
+
+    const trackCall = calls.find((c) => c.url.endsWith('/tracks/production'));
+    expect(JSON.parse(trackCall.body)).toEqual({
+      track: 'production',
+      releases: [
+        {
+          name: '0.2.8',
+          versionCodes: ['208220'],
+          status: 'draft',
+          releaseNotes: [
+            { language: 'zh-TW', text: 'MiBand Pulse v0.2.8 正式版' },
+            { language: 'en-US', text: 'MiBand Pulse v0.2.8 release' },
+          ],
+        },
+      ],
+    });
   });
 });
