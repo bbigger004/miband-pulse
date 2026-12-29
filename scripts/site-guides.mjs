@@ -527,17 +527,6 @@ ${buildGuideJsonLd({ guide, lang, pageUrl, homeUrl })}
         --muted: #a1a1aa;
         --emerald: #34d399;
       }
-      @media (prefers-color-scheme: light) {
-        :root {
-          color-scheme: light;
-          --bg: #f6f6f7;
-          --card: #ffffff;
-          --border: rgba(24, 24, 27, 0.1);
-          --text: #18181b;
-          --muted: #52525b;
-          --emerald: #059669;
-        }
-      }
       * { box-sizing: border-box; }
       body {
         margin: 0;

@@ -101,7 +101,6 @@
           }
           return 'en';
         }
-        var t = null;
         var l = FIXED_LANG && TITLES[FIXED_LANG] ? FIXED_LANG : null;
         if (!l) {
           try {
@@ -110,13 +109,9 @@
           } catch (_) {}
         }
         try {
-          t = localStorage.getItem('mp-site-theme');
           if (!l) l = resolveLang(localStorage.getItem('mp-site-lang'));
         } catch (_) {}
-        if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        document.documentElement.dataset.theme = t;
-        var tc = document.querySelector('meta[name="theme-color"]');
-        if (tc) tc.setAttribute('content', t === 'light' ? '#f6f6f7' : '#09090b');
+        document.documentElement.dataset.theme = 'dark';
         if (!l) l = detectBrowserLang();
         document.documentElement.dataset.lang = l;
         document.documentElement.lang = HTML_LANGS[l] || 'en';
@@ -197,23 +192,6 @@
         --code-bg: #0c0c0f;
         --shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.8);
       }
-      [data-theme='light'] {
-        color-scheme: light;
-        --bg: #f6f6f7;
-        --bg-soft: #ffffff;
-        --card: rgba(255, 255, 255, 0.85);
-        --border: rgba(24, 24, 27, 0.09);
-        --text: #18181b;
-        --muted: #52525b;
-        --faint: #71717a;
-        --emerald: #059669;
-        --cyan: #0891b2;
-        --indigo: #4f46e5;
-        --amber: #d97706;
-        --rose: #e11d48;
-        --code-bg: #18181b;
-        --shadow: 0 30px 70px -35px rgba(24, 24, 27, 0.35);
-      }
       [data-lang='zh-TW'] [lang='zh-CN'],
       [data-lang='zh-TW'] [lang='en'],
       [data-lang='zh-CN'] [lang='zh-TW'],
@@ -264,9 +242,6 @@
           radial-gradient(520px 340px at 85% 10%, rgba(34, 211, 238, 0.14), transparent 70%),
           radial-gradient(500px 300px at 60% 60%, rgba(129, 140, 248, 0.1), transparent 70%);
         z-index: 0;
-      }
-      [data-theme='light'] .glow {
-        opacity: 0.7;
       }
 
       /* Nav */
@@ -378,10 +353,6 @@
         -webkit-backdrop-filter: saturate(180%) blur(18px);
         box-shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.55);
         display: none;
-      }
-      [data-theme='light'] .lang-menu {
-        background: rgba(255, 255, 255, 0.96);
-        box-shadow: 0 18px 40px -14px rgba(24, 24, 27, 0.2);
       }
       .lang-switcher.open .lang-menu {
         display: block;
@@ -511,12 +482,6 @@
         color: #052e2b;
         box-shadow: 0 12px 30px -10px rgba(16, 185, 129, 0.55);
       }
-      [data-theme='light'] .icon-sun {
-        display: none;
-      }
-      [data-theme='dark'] .icon-moon {
-        display: none;
-      }
       .btn-ghost {
         border: 1px solid var(--border);
         background: var(--card);
@@ -584,16 +549,10 @@
         background: color-mix(in srgb, var(--amber) 14%, transparent);
         border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent);
       }
-      [data-theme='light'] .store-tag {
-        color: #b45309;
-      }
       .store-tag.is-live {
         color: var(--emerald);
         background: color-mix(in srgb, var(--emerald) 14%, transparent);
         border-color: color-mix(in srgb, var(--emerald) 32%, transparent);
-      }
-      [data-theme='light'] .store-tag.is-live {
-        color: #047857;
       }
       .store-tag .sdot {
         width: 5px;
@@ -1567,11 +1526,6 @@
         text-transform: uppercase;
         letter-spacing: 0.04em;
       }
-      [data-theme='light'] .nightly-pill {
-        color: #6d28d9;
-        background: rgba(139, 92, 246, 0.1);
-        border-color: rgba(139, 92, 246, 0.28);
-      }
       .nightly-summary-copy p {
         margin: 4px 0 0;
         font-size: 13px;
@@ -1867,9 +1821,6 @@
         color: #f59e0b !important;
         font-weight: 600;
       }
-      :root[data-theme='light'] .nav-support {
-        color: #b45309 !important;
-      }
 
       footer {
         margin-top: 80px;
@@ -1968,15 +1919,6 @@
           <a href="https://github.com/chiehmin/miband-pulse" target="_blank" rel="noopener">GitHub</a>
         </div>
         <div class="nav-actions">
-          <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme">
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-            </svg>
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-          </button>
           <div class="lang-switcher" id="langSwitcher">
             <button
               type="button"
@@ -3142,15 +3084,6 @@
     <script>
       (function () {
         var root = document.documentElement;
-        document.getElementById('themeBtn').addEventListener('click', function () {
-          var next = root.dataset.theme === 'light' ? 'dark' : 'light';
-          root.dataset.theme = next;
-          var tc = document.querySelector('meta[name="theme-color"]');
-          if (tc) tc.setAttribute('content', next === 'light' ? '#f6f6f7' : '#09090b');
-          try {
-            localStorage.setItem('mp-site-theme', next);
-          } catch (_) {}
-        });
         var LANG_META = {
           'zh-TW': {
             htmlLang: 'zh-Hant',
