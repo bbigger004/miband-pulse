@@ -1,0 +1,55 @@
+# MiBand Pulse iOS App Store 上架與送審實戰手冊
+
+本文件記錄 MiBand Pulse（`dev.cmwang.mibandpulse`，首版為 **iPhone Only**）提交至 Apple App Store 所需的開發者設定、Nightly TestFlight 自動上傳、問卷對照表、商店文案與審核員備忘錄。
+
+---
+
+## 1. 專案內已備妥的合規前置作業
+
+- **iPhone Only 目標**：`packages/mobile/ios/App/App.xcodeproj/project.pbxproj` 設為 `TARGETED_DEVICE_FAMILY = 1`。
+- **App Store 建置通道**：`npm run build:mobile:appstore` 帶入 `VITE_DISTRIBUTION_CHANNEL=appstore`，於編譯期移除所有 GitHub Releases 更新檢查與 PayPal 贊助連結／卡片，僅保留設定頁目前版本號顯示。
+- **Privacy Manifest**：`packages/mobile/ios/App/App/PrivacyInfo.xcprivacy` 已註冊於 Xcode target Resources，宣告 `NSPrivacyTracking = false`、`UserDefaults` 必要原因 API（`CA92.1`），以及非關聯身分之產品互動、診斷、隨機 Device ID 與選用約略定位。
+- **Info.plist**：`ITSAppUsesNonExemptEncryption = false`、`NSLocationWhenInUseUsageDescription`、`CFBundleLocalizations = ["zh-Hant", "zh-Hans", "en"]`。
+- **對外合規網頁**：`https://cmwang.dev/miband-pulse/{privacy,terms,support}.html`（並於 App 設定頁直接提供連結與非醫療免責聲明）。
+- **範例預覽模式**：未登入時可點選首頁「試用範例資料」體驗完整 60 天示範數據（零網路請求、零統計）。
+
+---
+
+## 2. 建置與上傳至 TestFlight / App Store Connect
+
+- **GitHub Secrets**：`APPLE_TEAM_ID`、`ASC_API_KEY_ID`、`ASC_ISSUER_ID`、`ASC_API_KEY_BASE64`。
+- **Nightly 自動上傳 TestFlight**：`.github/workflows/testflight-nightly.yml` 會在 `mobile.yml` 於 `main` `push` 成功後自動觸發（需 Variable `AUTO_TESTFLIGHT_NIGHTLY = true`），以 `package.json` 的下一個 patch 版號（如 `0.2.7` → `0.2.8`）打包上傳至 TestFlight，並由開啟「Enable automatic distribution」的內部測試群組自動分發。
+- **手動正式送審 IPA**：在 GitHub Actions 執行 **Mobile App (Android APK & iOS Build)**，勾選 `appstore_release = true`（與 `appstore_upload = true`）。
+
+---
+
+## 3. App Privacy & Export Compliance 對照
+
+- **Privacy Policy URL**：`https://cmwang.dev/miband-pulse/privacy.html`
+- **Data Collection**：Yes（全部 Linked to User = No、Used for Tracking = No）
+  - **Usage Data → Product Interaction**（Analytics）
+  - **Diagnostics → Other Diagnostic Data**（App Functionality, Analytics）
+  - **Identifiers → Device ID**（Analytics — 隨機安裝 UUID）
+  - **Location → Coarse Location**（App Functionality — 選用戶外跑步天氣補償，0.1° 城市網格）
+- **Export Compliance**：`ITSAppUsesNonExemptEncryption = false`（僅使用標準 HTTPS/TLS）。
+- **Category**：Health & Fitness；**Age Rating**：4+。
+
+---
+
+## 4. App Review Notes（審核員備忘錄範本）
+
+```text
+Thank you for reviewing MiBand Pulse!
+
+1. About the App:
+MiBand Pulse is a free, ad-free, open-source third-party wellness and fitness companion app for Xiaomi Smart Band wearables synced via Mi Fitness. It operates zero developer relay servers—it connects directly to official Xiaomi HTTPS endpoints, stores credentials encrypted in iOS Keychain (device-only, excluded from iCloud), and keeps all health data strictly on-device in SQLite.
+
+2. Wellness / Non-Medical Disclaimer:
+MiBand Pulse is strictly for general wellness, fitness, and informational tracking (not a medical device). It does not diagnose, treat, cure, or prevent any disease, and includes clear non-medical disclaimers in Settings, Health Monitor, Terms of Use, and the App Store listing.
+
+3. Reviewing Without a Xiaomi Account / OTP (Guidelines 2.1 & 5.1.1(ii)):
+Because connecting a Xiaomi Mi Fitness account directly from a new device frequently triggers Xiaomi's SMS/email OTP or captcha verification (and requires a paired Xiaomi Smart Band with synced data), we provide a built-in "Try Sample Data" button right on the Today screen when no account is connected. Tap "Try Sample Data" to immediately explore a complete 60-day sample dataset across Today, Trends, Activity, and Settings with zero network requests. Tap "Exit Preview" at the top anytime to return to the real local account screen.
+
+4. Account Creation & Privacy:
+MiBand Pulse does not create its own user accounts and offers no third-party social login. Users can clear all local data or disconnect their Xiaomi account anytime in Settings. Optional anonymous, cookieless analytics (Umami) can be toggled off in Settings -> Anonymous Analytics. Location permission is strictly optional (only requested if the user enables Outdoor Running Heat & Humidity Adjustment) and rounded to 0.1° (~11 km) before querying Open-Meteo.
+```

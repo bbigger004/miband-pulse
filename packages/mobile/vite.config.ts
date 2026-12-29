@@ -10,6 +10,7 @@ const rootPkg = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf8'),
 ) as { version?: string };
 const appVersion = (process.env.VITE_APP_VERSION || rootPkg.version || '0.0.0').replace(/^v/i, '');
+const distributionChannel = (process.env.VITE_DISTRIBUTION_CHANNEL || '').trim().toLowerCase();
 
 export default defineConfig({
   base: './',
@@ -33,6 +34,7 @@ export default defineConfig({
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion),
     'import.meta.env.VITE_MOBILE_BUILD': JSON.stringify('true'),
+    'import.meta.env.VITE_DISTRIBUTION_CHANNEL': JSON.stringify(distributionChannel),
   },
   resolve: {
     alias: {

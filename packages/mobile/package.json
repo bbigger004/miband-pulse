@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "build:playstore": "VITE_DISTRIBUTION_CHANNEL=playstore npm run build",
+    "build:appstore": "VITE_DISTRIBUTION_CHANNEL=appstore npm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "cap:sync": "cap sync",
     "cap:sync:android": "cap sync android",

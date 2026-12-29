@@ -26,6 +26,8 @@ import {
   LocaleContext,
 } from './lib/i18n';
 import {
+  enterSamplePreview,
+  exitSamplePreview,
   getLocalApiAdapter,
   IS_MOBILE_BUILD,
   isStandaloneMobile,
@@ -90,6 +92,8 @@ export function App() {
   );
   const [deferredInstallPrompt, setDeferredInstallPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
+  const [samplePreview, setSamplePreview] = useState(false);
+  const [samplePreviewNonce, setSamplePreviewNonce] = useState(0);
 
   const metaReqIdRef = useRef(0);
   const switchingUserRef = useRef(false);
@@ -107,7 +111,10 @@ export function App() {
   mobileSyncStateRef.current = mobileSyncState;
   const allowBusyFallbackRef = useRef(false);
 
-  const api = useMemo(() => (session ? new PulseApiClient(session.token) : null), [session]);
+  const api = useMemo(
+    () => (session ? new PulseApiClient(session.token) : null),
+    [session, samplePreviewNonce],
+  );
   const apiRef = useRef<PulseApiClient | null>(null);
   apiRef.current = api;
 
@@ -261,6 +268,26 @@ export function App() {
     () => resetSession({ expired: false, resetTab: true }),
     [resetSession],
   );
+
+  const handleEnterSamplePreview = useCallback(() => {
+    void enterSamplePreview().then((entered) => {
+      if (!entered) return;
+      resetDashboardRef.current();
+      setActionError(null);
+      setSyncing(false);
+      setSamplePreview(true);
+      setSamplePreviewNonce((n) => n + 1);
+    });
+  }, []);
+
+  const handleExitSamplePreview = useCallback(() => {
+    if (!exitSamplePreview()) return;
+    resetDashboardRef.current();
+    setActionError(null);
+    setSyncing(false);
+    setSamplePreview(false);
+    setSamplePreviewNonce((n) => n + 1);
+  }, []);
 
   const dashboard = useDashboardData({
     api,
@@ -732,6 +759,8 @@ export function App() {
             updateCheck={updateCheck}
             updateBannerDismissed={updateBannerDismissed}
             onDismissUpdateBanner={handleDismissUpdateBanner}
+            samplePreview={samplePreview}
+            onExitSamplePreview={handleExitSamplePreview}
           />
 
           <PullToRefresh
@@ -758,6 +787,11 @@ export function App() {
                   onGoToday={handleGoToday}
                   onSyncNow={handleSyncNow}
                   onGoSettings={() => handleSelectTab('settings')}
+                  onEnterSamplePreview={
+                    standalone && !IS_DEMO_MODE && !samplePreview
+                      ? handleEnterSamplePreview
+                      : undefined
+                  }
                 />
               )}
               {tab === 'trends' && (

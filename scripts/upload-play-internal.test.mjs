@@ -1,0 +1,181 @@
+import { generateKeyPairSync } from 'node:crypto';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  createServiceAccountJwt,
+  isChangesNotSentForReviewRejection,
+  isDraftAppCompletedRejection,
+  parseArgs,
+  uploadPlayInternal,
+} from './upload-play-internal.mjs';
+
+const { privateKey } = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+});
+
+const TEST_SA = {
+  client_email: 'miband-pulse-play-ci@example.iam.gserviceaccount.com',
+  private_key: privateKey,
+  token_uri: 'https://oauth2.googleapis.com/token',
+};
+
+describe('upload-play-internal', () => {
+  it('validates CLI arguments and refuses production track', () => {
+    const parsed = parseArgs([
+      '--aab',
+      'artifacts-aab/miband-pulse.aab',
+      '--track',
+      'internal',
+      '--release-name',
+      '0.2.7-nightly+200',
+    ]);
+    expect(parsed.aab).toBe('artifacts-aab/miband-pulse.aab');
+    expect(parsed.packageName).toBe('dev.cmwang.mibandpulse');
+    expect(parsed.track).toBe('internal');
+    expect(parsed.releaseName).toBe('0.2.7-nightly+200');
+
+    expect(() => parseArgs(['--aab', 'a.aab', '--track', 'production'])).toThrow(
+      /Refusing to upload to track "production"/,
+    );
+    expect(() => parseArgs([])).toThrow(/Missing required --aab/);
+  });
+
+  it('creates a valid RS256 JWT assertion with androidpublisher scope', () => {
+    const jwt = createServiceAccountJwt(TEST_SA, 1_700_000_000);
+    const parts = jwt.split('.');
+    expect(parts).toHaveLength(3);
+    const header = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    expect(header).toEqual({ alg: 'RS256', typ: 'JWT' });
+    expect(payload).toMatchObject({
+      iss: TEST_SA.client_email,
+      scope: 'https://www.googleapis.com/auth/androidpublisher',
+      aud: TEST_SA.token_uri,
+      iat: 1_700_000_000,
+      exp: 1_700_003_600,
+    });
+  });
+
+  it('detects draft-app and changesNotSentForReview errors accurately', () => {
+    expect(
+      isDraftAppCompletedRejection(
+        403,
+        '{"error":{"message":"Only releases with status draft may be created on draft app."}}',
+      ),
+    ).toBe(true);
+    expect(isDraftAppCompletedRejection(500, 'draft app')).toBe(false);
+    expect(
+      isChangesNotSentForReviewRejection(
+        400,
+        '{"error":{"message":"Changes cannot be sent for review automatically. Please set the query parameter changesNotSentForReview to true."}}',
+      ),
+    ).toBe(true);
+  });
+
+  it('uploads AAB and commits completed release on internal track', async () => {
+    const calls = [];
+    const fetchMock = vi.fn(async (url, opts = {}) => {
+      calls.push({ url, method: opts.method, body: opts.body });
+      if (url === TEST_SA.token_uri) {
+        return new Response(JSON.stringify({ access_token: 'tok-123' }), { status: 200 });
+      }
+      if (url.endsWith('/edits')) {
+        return new Response(JSON.stringify({ id: 'edit-99' }), { status: 200 });
+      }
+      if (url.includes('/bundles?uploadType=media')) {
+        return new Response(JSON.stringify({ versionCode: 207200 }), { status: 200 });
+      }
+      if (url.endsWith('/tracks/internal')) {
+        return new Response(JSON.stringify({ track: 'internal' }), { status: 200 });
+      }
+      if (url.endsWith('/edits/edit-99:commit')) {
+        return new Response(JSON.stringify({ id: 'edit-99' }), { status: 200 });
+      }
+      return new Response('not found', { status: 404 });
+    });
+
+    const result = await uploadPlayInternal({
+      aabPath: '/tmp/fake.aab',
+      releaseName: '0.2.7-nightly+200',
+      notesZh: 'Nightly 自動建置',
+      notesEn: 'Automated nightly build',
+      serviceAccount: TEST_SA,
+      fetchImpl: fetchMock,
+      readFile: () => Buffer.from('FAKE_AAB_BYTES'),
+      log: () => {},
+    });
+
+    expect(result).toEqual({
+      editId: 'edit-99',
+      versionCode: '207200',
+      track: 'internal',
+      status: 'completed',
+    });
+
+    const trackCall = calls.find((c) => c.url.endsWith('/tracks/internal'));
+    expect(JSON.parse(trackCall.body)).toEqual({
+      track: 'internal',
+      releases: [
+        {
+          name: '0.2.7-nightly+200',
+          versionCodes: ['207200'],
+          status: 'completed',
+          releaseNotes: [
+            { language: 'zh-TW', text: 'Nightly 自動建置' },
+            { language: 'en-US', text: 'Automated nightly build' },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('falls back to status=draft when Play rejects completed release on a draft app', async () => {
+    const trackStatuses = [];
+    const fetchMock = vi.fn(async (url, opts = {}) => {
+      if (url === TEST_SA.token_uri) {
+        return new Response(JSON.stringify({ access_token: 'tok-draft' }), { status: 200 });
+      }
+      if (url.endsWith('/edits')) {
+        return new Response(JSON.stringify({ id: 'edit-draft' }), { status: 200 });
+      }
+      if (url.includes('/bundles?uploadType=media')) {
+        return new Response(JSON.stringify({ versionCode: 207201 }), { status: 200 });
+      }
+      if (url.endsWith('/tracks/internal')) {
+        const parsed = JSON.parse(opts.body);
+        trackStatuses.push(parsed.releases[0].status);
+        if (parsed.releases[0].status === 'completed') {
+          return new Response(
+            JSON.stringify({
+              error: { message: 'Only releases with status draft may be created on draft app.' },
+            }),
+            { status: 403 },
+          );
+        }
+        return new Response(JSON.stringify({ track: 'internal' }), { status: 200 });
+      }
+      if (url.endsWith('/edits/edit-draft:commit')) {
+        return new Response(
+          JSON.stringify({ error: { message: 'Changes cannot be sent for review automatically.' } }),
+          { status: 400 },
+        );
+      }
+      if (url.endsWith('/edits/edit-draft:commit?changesNotSentForReview=true')) {
+        return new Response(JSON.stringify({ id: 'edit-draft' }), { status: 200 });
+      }
+      return new Response('unexpected', { status: 500 });
+    });
+
+    const result = await uploadPlayInternal({
+      aabPath: '/tmp/fake.aab',
+      serviceAccount: TEST_SA,
+      fetchImpl: fetchMock,
+      readFile: () => Buffer.from('FAKE_AAB_BYTES'),
+      log: () => {},
+    });
+
+    expect(trackStatuses).toEqual(['completed', 'draft']);
+    expect(result.status).toBe('draft');
+  });
+});

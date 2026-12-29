@@ -29,6 +29,7 @@ interface TodayViewProps {
   onGoToday: () => void;
   onSyncNow: () => void;
   onGoSettings: () => void;
+  onEnterSamplePreview?: () => void;
 }
 
 export function TodayView({
@@ -45,6 +46,7 @@ export function TodayView({
   onGoToday,
   onSyncNow,
   onGoSettings,
+  onEnterSamplePreview,
 }: TodayViewProps) {
   const t = copy[lang];
   const activeDate = selectedDate || data?.date || todayDate;
@@ -166,13 +168,25 @@ export function TodayView({
               {t.notConnectedBanner}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onGoSettings}
-            className="mt-3 shrink-0 rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-amber-400 dark:bg-amber-400 sm:mt-0"
-          >
-            {t.goToSettings}
-          </button>
+          <div className="mt-3 flex shrink-0 flex-wrap items-center justify-center gap-2 sm:mt-0 sm:justify-end">
+            {onEnterSamplePreview && (
+              <button
+                type="button"
+                data-testid="try-sample-data-btn"
+                onClick={onEnterSamplePreview}
+                className="rounded-xl border border-amber-600/35 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-500/25 dark:border-amber-400/35 dark:text-amber-100"
+              >
+                {t.trySampleDataBtn}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onGoSettings}
+              className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-amber-400 dark:bg-amber-400"
+            >
+              {t.goToSettings}
+            </button>
+          </div>
         </div>
       )}
 

@@ -1,0 +1,147 @@
+name: Upload Nightly Android Build to Google Play Internal Testing
+
+on:
+  workflow_run:
+    workflows: ["Mobile App (Android APK & iOS Build)"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload signed Play Store AAB to Google Play Internal testing track (uncheck for dry run)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Supersede any older queued/running nightly upload so rapid pushes only ship the latest passing main commit.
+concurrency:
+  group: playstore-nightly
+  cancel-in-progress: true
+
+jobs:
+  upload-nightly:
+    name: Upload Nightly Android AAB to Play Internal Testing
+    permissions:
+      contents: read
+      actions: read
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       vars.AUTO_PLAYSTORE_NIGHTLY == 'true' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Verify Google Play service account secret
+        if: github.event_name != 'workflow_dispatch' || inputs.upload == true
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::Missing required GOOGLE_PLAY_SERVICE_ACCOUNT_JSON secret."
+            exit 1
+          fi
+
+      - name: Resolve upstream Mobile App workflow run
+        id: upstream
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id || '' }}
+          WORKFLOW_RUN_NUMBER: ${{ github.event.workflow_run.run_number || '' }}
+          WORKFLOW_HEAD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_run" ] && [ -n "$WORKFLOW_RUN_ID" ]; then
+            RUN_ID="$WORKFLOW_RUN_ID"
+            RUN_NUMBER="$WORKFLOW_RUN_NUMBER"
+            TARGET_SHA="$WORKFLOW_HEAD_SHA"
+          else
+            LATEST_JSON="$(gh run list \
+              --repo "$REPO" \
+              --workflow "mobile.yml" \
+              --branch "main" \
+              --status "success" \
+              --limit 10 \
+              --json databaseId,headSha,runNumber,event \
+              --jq 'map(select(.event == "push")) | .[0]')"
+            RUN_ID="$(printf '%s' "$LATEST_JSON" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d?.databaseId || '');")"
+            RUN_NUMBER="$(printf '%s' "$LATEST_JSON" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d?.runNumber || '');")"
+            TARGET_SHA="$(printf '%s' "$LATEST_JSON" | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d?.headSha || '');")"
+            if [ -z "$RUN_ID" ]; then
+              echo "::error::No completed push run found for mobile.yml on main."
+              exit 1
+            fi
+          fi
+          BASE_VERSION="$(node -p "require('./package.json').version")"
+          SHORT_SHA="${TARGET_SHA:0:7}"
+          echo "run_id=${RUN_ID}" >> "$GITHUB_OUTPUT"
+          echo "run_number=${RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "release_name=${BASE_VERSION}-nightly+${RUN_NUMBER} (${SHORT_SHA})" >> "$GITHUB_OUTPUT"
+          echo "Resolved upstream run #${RUN_NUMBER} (id=${RUN_ID}, sha=${SHORT_SHA})"
+
+      - name: Download signed Play Store AAB artifact from upstream run
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ steps.upstream.outputs.run_id }}
+          name: miband-pulse-android-aab
+          path: artifacts-aab
+
+      - name: Locate Play Store AAB
+        id: bundle
+        run: |
+          AAB_PATH="$(find artifacts-aab -maxdepth 2 -name '*.aab' | head -n 1)"
+          if [ -z "$AAB_PATH" ] || [ ! -f "$AAB_PATH" ]; then
+            echo "::error::Signed Play Store AAB not found in downloaded miband-pulse-android-aab artifact."
+            exit 1
+          fi
+          ls -lh "$AAB_PATH"
+          echo "aab_path=${AAB_PATH}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload AAB to Google Play Internal testing track
+        if: github.event_name != 'workflow_dispatch' || inputs.upload == true
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          AAB_PATH: ${{ steps.bundle.outputs.aab_path }}
+          RELEASE_NAME: ${{ steps.upstream.outputs.release_name }}
+          SHORT_SHA: ${{ steps.upstream.outputs.short_sha }}
+          RUN_NUMBER: ${{ steps.upstream.outputs.run_number }}
+        run: |
+          node scripts/upload-play-internal.mjs \
+            --aab "$AAB_PATH" \
+            --package-name "dev.cmwang.mibandpulse" \
+            --track "internal" \
+            --release-name "$RELEASE_NAME" \
+            --notes-zh "Nightly 自動建置（#${RUN_NUMBER} · ${SHORT_SHA}），包含最新功能與問題修正。" \
+            --notes-en "Automated nightly build (#${RUN_NUMBER} · ${SHORT_SHA}) with the latest improvements and fixes."
+
+      - name: Write workflow summary
+        if: always()
+        env:
+          AAB_PATH: ${{ steps.bundle.outputs.aab_path }}
+          RELEASE_NAME: ${{ steps.upstream.outputs.release_name }}
+          SHORT_SHA: ${{ steps.upstream.outputs.short_sha }}
+          RUN_ID: ${{ steps.upstream.outputs.run_id }}
+          UPLOADED: ${{ (github.event_name != 'workflow_dispatch' || inputs.upload == true) && 'true' || 'false' }}
+        run: |
+          {
+            echo "### Nightly Google Play Internal Testing Upload"
+            echo "- **Release:** \`${RELEASE_NAME}\`"
+            echo "- **Bundle:** \`${AAB_PATH}\`"
+            echo "- **Commit:** \`${SHORT_SHA}\`"
+            echo "- **Upstream Run:** #${RUN_ID}"
+            echo "- **Uploaded to internal track:** \`${UPLOADED}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

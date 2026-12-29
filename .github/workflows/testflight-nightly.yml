@@ -1,0 +1,224 @@
+name: Upload Nightly iOS Build to TestFlight
+
+on:
+  workflow_run:
+    workflows: ["Mobile App (Android APK & iOS Build)"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload signed IPA to TestFlight / App Store Connect (uncheck for archive-only dry run)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Supersede any older queued/running nightly upload so rapid pushes only ship the latest passing main commit.
+concurrency:
+  group: testflight-nightly
+  cancel-in-progress: true
+
+jobs:
+  upload-nightly:
+    name: Build & Upload Nightly iOS IPA to TestFlight
+    permissions:
+      contents: read
+      actions: read
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       vars.AUTO_TESTFLIGHT_NIGHTLY == 'true' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Verify Xcode & Apple App Store Connect secrets
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_API_KEY_BASE64: ${{ secrets.ASC_API_KEY_BASE64 }}
+        run: |
+          xcodebuild -version
+          if [ -z "$APPLE_TEAM_ID" ] || [ -z "$ASC_API_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_API_KEY_BASE64" ]; then
+            echo "::error::Missing required App Store Connect secrets (APPLE_TEAM_ID, ASC_API_KEY_ID, ASC_ISSUER_ID, ASC_API_KEY_BASE64)."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Resolve nightly TestFlight version metadata
+        id: meta
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          UPSTREAM_RUN_NUMBER: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.run_number || '' }}
+        run: |
+          BASE_VERSION="$(node -p "require('./package.json').version")"
+          if [[ ! "${BASE_VERSION}" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "::error::package.json version '${BASE_VERSION}' must match MAJOR.MINOR.PATCH."
+            exit 1
+          fi
+          V_MAJ="${BASH_REMATCH[1]}"
+          V_MIN="${BASH_REMATCH[2]}"
+          V_PAT="${BASH_REMATCH[3]}"
+          # Use the next patch version so nightly uploads never collide with an already-shipped
+          # App Store release train; the eventual vMAJOR.MINOR.(PATCH+1) tag gets a higher build number.
+          IOS_MARKETING_VERSION="${V_MAJ}.${V_MIN}.$((10#${V_PAT} + 1))"
+          SHORT_SHA="${TARGET_SHA:0:7}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_run" ]; then
+            if [[ ! "${UPSTREAM_RUN_NUMBER}" =~ ^[0-9]+$ ]]; then
+              echo "::error::Invalid upstream workflow run_number '${UPSTREAM_RUN_NUMBER}'."
+              exit 1
+            fi
+            BUILD_NUMBER="${UPSTREAM_RUN_NUMBER}"
+          else
+            MOBILE_RUN_NUMBER="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/mobile.yml/runs?per_page=1" --jq '.workflow_runs[0].run_number // 0')"
+            if [[ ! "${MOBILE_RUN_NUMBER}" =~ ^[0-9]+$ ]]; then
+              echo "::error::Failed to resolve latest mobile.yml run_number (got '${MOBILE_RUN_NUMBER}')."
+              exit 1
+            fi
+            BUILD_NUMBER="${MOBILE_RUN_NUMBER}.${GITHUB_RUN_NUMBER}"
+          fi
+          DISPLAY_VERSION="${IOS_MARKETING_VERSION}-nightly+${BUILD_NUMBER}.${SHORT_SHA}"
+          echo "ios_marketing_version=${IOS_MARKETING_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${BUILD_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "display_version=${DISPLAY_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "TestFlight version: ${IOS_MARKETING_VERSION} (${BUILD_NUMBER}) — in-app: ${DISPLAY_VERSION}"
+
+      - name: Build App Store web bundle & sync iOS (self-update & donations disabled)
+        env:
+          LANG: en_US.UTF-8
+          VITE_APP_VERSION: ${{ steps.meta.outputs.display_version }}
+          IOS_MARKETING_VERSION: ${{ steps.meta.outputs.ios_marketing_version }}
+          APP_VERSION_CODE: ${{ steps.meta.outputs.build_number }}
+        run: |
+          if ! command -v pod >/dev/null 2>&1; then brew install cocoapods; fi
+          npm run build:mobile:appstore
+          node scripts/sync-version.mjs --ios-only "${IOS_MARKETING_VERSION}" --build-number "${APP_VERSION_CODE}"
+          npm run cap:sync:ios -w @miband-pulse/mobile
+          if grep -RqiIE "paypal\.com|api\.github\.com|github\.com/chiehmin/miband-pulse/releases" packages/mobile/ios/App/App/public; then
+            echo "::error::App Store bundle still contains external donation or self-update endpoint URLs."
+            exit 1
+          fi
+
+      - name: Prepare App Store Connect API key & ExportOptions
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_KEY_BASE64: ${{ secrets.ASC_API_KEY_BASE64 }}
+        run: |
+          umask 077
+          mkdir -p "${RUNNER_TEMP}/asc-keys"
+          KEY_PATH="${RUNNER_TEMP}/asc-keys/AuthKey_${ASC_API_KEY_ID}.p8"
+          printf '%s' "$ASC_API_KEY_BASE64" | tr -d '\r\n' | base64 --decode > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          cp packages/mobile/ios/App/ExportOptions.AppStore.plist "${RUNNER_TEMP}/ExportOptions.plist"
+          /usr/libexec/PlistBuddy -c "Set :teamID ${APPLE_TEAM_ID}" "${RUNNER_TEMP}/ExportOptions.plist"
+          plutil -lint "${RUNNER_TEMP}/ExportOptions.plist"
+
+      - name: Archive & export signed App Store IPA
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          IOS_MARKETING_VERSION: ${{ steps.meta.outputs.ios_marketing_version }}
+          APP_VERSION_CODE: ${{ steps.meta.outputs.build_number }}
+        run: |
+          KEY_PATH="${RUNNER_TEMP}/asc-keys/AuthKey_${ASC_API_KEY_ID}.p8"
+          ARCHIVE_PATH="${RUNNER_TEMP}/MiBandPulse.xcarchive"
+          EXPORT_DIR="${RUNNER_TEMP}/appstore-export"
+
+          xcodebuild archive \
+            -workspace packages/mobile/ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath packages/mobile/ios/build \
+            -archivePath "$ARCHIVE_PATH" \
+            DEVELOPMENT_TEAM="${APPLE_TEAM_ID}" \
+            CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="${IOS_MARKETING_VERSION}" \
+            CURRENT_PROJECT_VERSION="${APP_VERSION_CODE}" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "${ASC_API_KEY_ID}" \
+            -authenticationKeyIssuerID "${ASC_ISSUER_ID}"
+
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportPath "$EXPORT_DIR" \
+            -exportOptionsPlist "${RUNNER_TEMP}/ExportOptions.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "${ASC_API_KEY_ID}" \
+            -authenticationKeyIssuerID "${ASC_ISSUER_ID}"
+
+          mkdir -p artifacts-testflight
+          IPA_SRC="$(find "$EXPORT_DIR" -maxdepth 2 -name '*.ipa' | head -n 1)"
+          if [ -z "$IPA_SRC" ]; then
+            echo "::error::Signed App Store IPA was not produced."
+            exit 1
+          fi
+          cp "$IPA_SRC" "artifacts-testflight/miband-pulse-${IOS_MARKETING_VERSION}-${APP_VERSION_CODE}-testflight.ipa"
+          ls -lh artifacts-testflight/
+
+      - name: Upload IPA to TestFlight
+        if: github.event_name == 'workflow_run' || inputs.upload == true
+        env:
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          IOS_MARKETING_VERSION: ${{ steps.meta.outputs.ios_marketing_version }}
+          APP_VERSION_CODE: ${{ steps.meta.outputs.build_number }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          cp "${RUNNER_TEMP}/asc-keys/AuthKey_${ASC_API_KEY_ID}.p8" \
+            ~/.appstoreconnect/private_keys/"AuthKey_${ASC_API_KEY_ID}.p8"
+          xcrun altool --upload-app \
+            -f "artifacts-testflight/miband-pulse-${IOS_MARKETING_VERSION}-${APP_VERSION_CODE}-testflight.ipa" \
+            --type ios \
+            --apiKey "${ASC_API_KEY_ID}" \
+            --apiIssuer "${ASC_ISSUER_ID}"
+
+      - name: Clean up App Store Connect private keys
+        if: always()
+        run: |
+          rm -rf "${RUNNER_TEMP}/asc-keys" "${RUNNER_TEMP}/ExportOptions.plist" \
+            ~/.appstoreconnect/private_keys/AuthKey_*.p8
+
+      - name: Write job summary
+        env:
+          IOS_MARKETING_VERSION: ${{ steps.meta.outputs.ios_marketing_version }}
+          APP_VERSION_CODE: ${{ steps.meta.outputs.build_number }}
+          DISPLAY_VERSION: ${{ steps.meta.outputs.display_version }}
+          SHORT_SHA: ${{ steps.meta.outputs.short_sha }}
+          UPLOADED: ${{ github.event_name == 'workflow_run' || inputs.upload == true }}
+        run: |
+          {
+            echo "### iOS Nightly TestFlight Build"
+            echo "- **TestFlight version:** \`${IOS_MARKETING_VERSION} (${APP_VERSION_CODE})\`"
+            echo "- **In-app version:** \`${DISPLAY_VERSION}\`"
+            echo "- **Commit:** \`${SHORT_SHA}\`"
+            echo "- **Uploaded to TestFlight:** \`${UPLOADED}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: miband-pulse-ios-testflight-nightly-ipa
+          path: artifacts-testflight/*.ipa
+          retention-days: 14

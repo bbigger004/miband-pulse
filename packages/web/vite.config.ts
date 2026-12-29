@@ -34,12 +34,14 @@ function resolveAppVersion(): string {
 }
 
 const appVersion = resolveAppVersion();
+const distributionChannel = (process.env.VITE_DISTRIBUTION_CHANNEL || '').trim().toLowerCase();
 
 export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
   plugins: [react(), tailwindcss()],
   define: {
     'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion),
+    'import.meta.env.VITE_DISTRIBUTION_CHANNEL': JSON.stringify(distributionChannel),
   },
   server: {
     port: 5173,

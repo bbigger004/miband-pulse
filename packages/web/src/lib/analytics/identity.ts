@@ -1,6 +1,6 @@
 import { compareSemver, isNightlyVersion } from '../appUpdate';
 import { IS_DEMO_MODE } from '../demoMode';
-import { getLocalApiAdapter } from '../localAdapter';
+import { getLocalApiAdapter, isSamplePreviewActive } from '../localAdapter';
 
 export const OPT_OUT_KEY = 'miband_pulse_analytics_opt_out_v1';
 /** Written by pre-UUID builds; its presence means this device is an upgrade, not a new install. */
@@ -106,9 +106,9 @@ function isProdBuild(): boolean {
   return typeof import.meta !== 'undefined' && Boolean(import.meta.env?.PROD);
 }
 
-/** Demo builds never report; dev builds only report when explicitly forced (tests). */
+/** Demo and sample-preview sessions never report; dev builds only report when forced (tests). */
 export function canSendAnalytics(force?: boolean): boolean {
-  if (IS_DEMO_MODE) return false;
+  if (IS_DEMO_MODE || isSamplePreviewActive()) return false;
   if (!isAnalyticsEnabled()) return false;
   return Boolean(force) || isProdBuild();
 }

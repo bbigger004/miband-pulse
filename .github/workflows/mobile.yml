@@ -17,6 +17,19 @@ on:
       - "site/**"
       - "LICENSE"
   workflow_dispatch:
+    inputs:
+      playstore_release:
+        description: "Build signed Play Store AAB with clean package.json version (disables in-app self-update & donations)"
+        type: boolean
+        default: false
+      appstore_release:
+        description: "Build signed iOS App Store IPA with clean package.json version (disables in-app self-update & donations)"
+        type: boolean
+        default: false
+      appstore_upload:
+        description: "Upload signed iOS App Store IPA directly to TestFlight / App Store Connect (requires appstore_release)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -83,6 +96,8 @@ jobs:
 
       - name: Resolve version metadata
         id: meta
+        env:
+          PLAYSTORE_RELEASE_INPUT: ${{ inputs.playstore_release == true && 'true' || 'false' }}
         run: |
           BASE_VERSION="$(node -p "require('./package.json').version")"
           SHORT_SHA="${GITHUB_SHA:0:7}"
@@ -96,6 +111,8 @@ jobs:
             V_PAT="${BASH_REMATCH[3]}"
             VERSION_NAME="${GITHUB_REF_NAME#v}"
             ANDROID_VERSION_NAME="${VERSION_NAME}"
+            PLAYSTORE_VERSION_NAME="${VERSION_NAME}"
+            PLAYSTORE_VITE_VERSION="${VERSION_NAME}"
           else
             if [[ ! "${BASE_VERSION}" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
               echo "::error::package.json version '${BASE_VERSION}' must match MAJOR.MINOR.PATCH."
@@ -109,14 +126,25 @@ jobs:
             # while embedding the commit SHA in VITE_APP_VERSION for Settings display.
             VERSION_NAME="${BASE_VERSION}-nightly+${GITHUB_RUN_NUMBER}.${SHORT_SHA}"
             ANDROID_VERSION_NAME="${BASE_VERSION}-nightly+${GITHUB_RUN_NUMBER}"
+            if [ "${PLAYSTORE_RELEASE_INPUT}" = "true" ]; then
+              PLAYSTORE_VERSION_NAME="${BASE_VERSION}"
+              PLAYSTORE_VITE_VERSION="${BASE_VERSION}"
+            else
+              PLAYSTORE_VERSION_NAME="${ANDROID_VERSION_NAME}"
+              PLAYSTORE_VITE_VERSION="${VERSION_NAME}"
+            fi
           fi
           ARTIFACT_VERSION="${VERSION_NAME/+/.}"
+          PLAYSTORE_ARTIFACT_VERSION="${PLAYSTORE_VERSION_NAME/+/.}"
           # Compute monotonic SemVer-based versionCode (major*10000000 + minor*100000 + patch*1000 + run)
           # using explicit base-10 arithmetic (10#) so workflow renames or leading zeros never miscompute.
           VERSION_CODE=$(( 10#${V_MAJ} * 10000000 + 10#${V_MIN} * 100000 + 10#${V_PAT} * 1000 + 10#${GITHUB_RUN_NUMBER} ))
           echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
           echo "android_version_name=${ANDROID_VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "playstore_version_name=${PLAYSTORE_VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "playstore_vite_version=${PLAYSTORE_VITE_VERSION}" >> "$GITHUB_OUTPUT"
           echo "artifact_version=${ARTIFACT_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "playstore_artifact_version=${PLAYSTORE_ARTIFACT_VERSION}" >> "$GITHUB_OUTPUT"
           echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
 
       - name: Build standalone mobile bundle & sync Android
@@ -135,6 +163,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && secrets.ANDROID_KEY_ALIAS || '' }}
           ANDROID_KEY_PASSWORD: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && secrets.ANDROID_KEY_PASSWORD || '' }}
         run: |
+          umask 077
           KEYSTORE_FILE="${RUNNER_TEMP}/miband-pulse-release.jks"
           IS_TRUSTED_REF=0
           if [ "${GITHUB_EVENT_NAME}" != "pull_request" ] && { [ "${GITHUB_REF}" = "refs/heads/main" ] || [[ "${GITHUB_REF}" == refs/tags/v* ]]; }; then
@@ -169,6 +198,7 @@ jobs:
             echo "keystore_path=${KEYSTORE_FILE}" >> "$GITHUB_OUTPUT"
             echo "signing_mode=ephemeral" >> "$GITHUB_OUTPUT"
           fi
+          chmod 600 "$KEYSTORE_FILE"
 
       - name: Build release APK
         working-directory: packages/mobile/android
@@ -206,6 +236,84 @@ jobs:
         with:
           name: miband-pulse-android-apk
           path: artifacts/*.apk
+          retention-days: 30
+
+      - name: Build Play Store web bundle & sync Android (self-update & donations disabled)
+        if: >-
+          startsWith(github.ref, 'refs/tags/v') ||
+          inputs.playstore_release == true ||
+          (github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.sign.outputs.signing_mode == 'release-secret')
+        env:
+          VITE_APP_VERSION: ${{ steps.meta.outputs.playstore_vite_version }}
+          VITE_DISTRIBUTION_CHANNEL: playstore
+        run: |
+          if [ "${{ steps.sign.outputs.signing_mode }}" != "release-secret" ]; then
+            echo "::error::Play Store AAB build requires official release signing keystore secrets."
+            exit 1
+          fi
+          npm run build:mobile:playstore
+          npm run cap:sync:android -w @miband-pulse/mobile
+          if grep -RqiIE "paypal\.com|api\.github\.com|github\.com/chiehmin/miband-pulse/releases" packages/mobile/android/app/src/main/assets/public; then
+            echo "::error::Play Store bundle still contains external donation or self-update endpoint URLs."
+            exit 1
+          fi
+
+      - name: Build signed Play Store AAB
+        if: >-
+          startsWith(github.ref, 'refs/tags/v') ||
+          inputs.playstore_release == true ||
+          (github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.sign.outputs.signing_mode == 'release-secret')
+        working-directory: packages/mobile/android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.sign.outputs.keystore_path }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && steps.sign.outputs.signing_mode == 'release-secret' && secrets.ANDROID_KEYSTORE_PASSWORD || 'mibandpulse-ci' }}
+          ANDROID_KEY_ALIAS: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && steps.sign.outputs.signing_mode == 'release-secret' && secrets.ANDROID_KEY_ALIAS || 'mibandpulse' }}
+          ANDROID_KEY_PASSWORD: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && steps.sign.outputs.signing_mode == 'release-secret' && secrets.ANDROID_KEY_PASSWORD || 'mibandpulse-ci' }}
+          APP_VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          APP_VERSION_NAME: ${{ steps.meta.outputs.playstore_version_name }}
+        run: |
+          if [ "${{ steps.sign.outputs.signing_mode }}" != "release-secret" ]; then
+            echo "::error::Play Store AAB build requires official release signing keystore secrets."
+            exit 1
+          fi
+          for attempt in 1 2; do
+            if ./gradlew bundleRelease \
+              "-PversionCode=${APP_VERSION_CODE}" \
+              "-PversionName=${APP_VERSION_NAME}"; then
+              break
+            fi
+            if [ "$attempt" -eq 2 ]; then
+              exit 1
+            fi
+            echo "::warning::Gradle bundleRelease failed on attempt ${attempt} (possible Maven Central 429/transient error); retrying in 15s..."
+            sleep 15
+          done
+
+      - name: Clean up Android signing keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/miband-pulse-release.jks"
+
+      - name: Stage Play Store AAB artifact
+        if: >-
+          startsWith(github.ref, 'refs/tags/v') ||
+          inputs.playstore_release == true ||
+          (github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.sign.outputs.signing_mode == 'release-secret')
+        env:
+          PLAYSTORE_ARTIFACT_VERSION: ${{ steps.meta.outputs.playstore_artifact_version }}
+        run: |
+          mkdir -p artifacts-aab
+          cp packages/mobile/android/app/build/outputs/bundle/release/app-release.aab \
+            "artifacts-aab/miband-pulse-${PLAYSTORE_ARTIFACT_VERSION}-playstore.aab"
+          ls -lh artifacts-aab/
+
+      - uses: actions/upload-artifact@v7
+        if: >-
+          startsWith(github.ref, 'refs/tags/v') ||
+          inputs.playstore_release == true ||
+          (github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.sign.outputs.signing_mode == 'release-secret')
+        with:
+          name: miband-pulse-android-aab
+          path: artifacts-aab/*.aab
           retention-days: 30
 
   android-smoke:
@@ -253,7 +361,7 @@ jobs:
 
   ios:
     name: Build iOS IPA (Unsigned)
-    runs-on: macos-latest
+    runs-on: xcode-27
     outputs:
       ios_marketing_version: ${{ steps.meta.outputs.ios_marketing_version }}
       version_code: ${{ steps.meta.outputs.version_code }}
@@ -271,6 +379,8 @@ jobs:
 
       - name: Resolve version metadata
         id: meta
+        env:
+          PLAYSTORE_RELEASE_INPUT: ${{ inputs.playstore_release == true && 'true' || 'false' }}
         run: |
           BASE_VERSION="$(node -p "require('./package.json').version")"
           SHORT_SHA="${GITHUB_SHA:0:7}"
@@ -291,10 +401,12 @@ jobs:
 
       - name: Build standalone mobile bundle & sync iOS (CocoaPods)
         env:
+          LANG: en_US.UTF-8
           VITE_APP_VERSION: ${{ steps.meta.outputs.version_name }}
           IOS_MARKETING_VERSION: ${{ steps.meta.outputs.ios_marketing_version }}
           APP_VERSION_CODE: ${{ steps.meta.outputs.version_code }}
         run: |
+          if ! command -v pod >/dev/null 2>&1; then brew install cocoapods; fi
           npm run build:mobile
           node scripts/sync-version.mjs --ios-only "${IOS_MARKETING_VERSION}" --build-number "${APP_VERSION_CODE}"
           npm run cap:sync:ios -w @miband-pulse/mobile
@@ -359,6 +471,158 @@ jobs:
           path: artifacts/*.ipa
           retention-days: 30
 
+  ios-appstore:
+    name: Build Signed iOS App Store IPA
+    needs: [verify]
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.appstore_release == true &&
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Verify Xcode & Apple App Store Connect secrets
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_API_KEY_BASE64: ${{ secrets.ASC_API_KEY_BASE64 }}
+        run: |
+          xcodebuild -version
+          if [ -z "$APPLE_TEAM_ID" ] || [ -z "$ASC_API_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_API_KEY_BASE64" ]; then
+            echo "::error::Missing required App Store Connect secrets (APPLE_TEAM_ID, ASC_API_KEY_ID, ASC_ISSUER_ID, ASC_API_KEY_BASE64)."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Resolve App Store version metadata
+        id: meta
+        run: |
+          BASE_VERSION="$(node -p "require('./package.json').version")"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION_NAME="${GITHUB_REF_NAME#v}"
+          else
+            VERSION_NAME="${BASE_VERSION}"
+          fi
+          IOS_MARKETING_VERSION="${VERSION_NAME%%[-+]*}"
+          echo "version_name=${IOS_MARKETING_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "version_code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: Build App Store web bundle & sync iOS (self-update & donations disabled)
+        env:
+          LANG: en_US.UTF-8
+          VITE_APP_VERSION: ${{ steps.meta.outputs.version_name }}
+          IOS_MARKETING_VERSION: ${{ steps.meta.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+        run: |
+          if ! command -v pod >/dev/null 2>&1; then brew install cocoapods; fi
+          npm run build:mobile:appstore
+          node scripts/sync-version.mjs --ios-only "${IOS_MARKETING_VERSION}" --build-number "${APP_VERSION_CODE}"
+          npm run cap:sync:ios -w @miband-pulse/mobile
+          if grep -RqiIE "paypal\.com|api\.github\.com|github\.com/chiehmin/miband-pulse/releases" packages/mobile/ios/App/App/public; then
+            echo "::error::App Store bundle still contains external donation or self-update endpoint URLs."
+            exit 1
+          fi
+
+      - name: Prepare App Store Connect API key & ExportOptions
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_KEY_BASE64: ${{ secrets.ASC_API_KEY_BASE64 }}
+        run: |
+          umask 077
+          mkdir -p "${RUNNER_TEMP}/asc-keys"
+          KEY_PATH="${RUNNER_TEMP}/asc-keys/AuthKey_${ASC_API_KEY_ID}.p8"
+          printf '%s' "$ASC_API_KEY_BASE64" | tr -d '\r\n' | base64 --decode > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          cp packages/mobile/ios/App/ExportOptions.AppStore.plist "${RUNNER_TEMP}/ExportOptions.plist"
+          /usr/libexec/PlistBuddy -c "Set :teamID ${APPLE_TEAM_ID}" "${RUNNER_TEMP}/ExportOptions.plist"
+          plutil -lint "${RUNNER_TEMP}/ExportOptions.plist"
+
+      - name: Archive & export signed App Store IPA
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          IOS_MARKETING_VERSION: ${{ steps.meta.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+        run: |
+          KEY_PATH="${RUNNER_TEMP}/asc-keys/AuthKey_${ASC_API_KEY_ID}.p8"
+          ARCHIVE_PATH="${RUNNER_TEMP}/MiBandPulse.xcarchive"
+          EXPORT_DIR="${RUNNER_TEMP}/appstore-export"
+
+          xcodebuild archive \
+            -workspace packages/mobile/ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath packages/mobile/ios/build \
+            -archivePath "$ARCHIVE_PATH" \
+            DEVELOPMENT_TEAM="${APPLE_TEAM_ID}" \
+            CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="${IOS_MARKETING_VERSION}" \
+            CURRENT_PROJECT_VERSION="${APP_VERSION_CODE}" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "${ASC_API_KEY_ID}" \
+            -authenticationKeyIssuerID "${ASC_ISSUER_ID}"
+
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportPath "$EXPORT_DIR" \
+            -exportOptionsPlist "${RUNNER_TEMP}/ExportOptions.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "${ASC_API_KEY_ID}" \
+            -authenticationKeyIssuerID "${ASC_ISSUER_ID}"
+
+          mkdir -p artifacts-appstore
+          IPA_SRC="$(find "$EXPORT_DIR" -maxdepth 2 -name '*.ipa' | head -n 1)"
+          if [ -z "$IPA_SRC" ]; then
+            echo "::error::Signed App Store IPA was not produced."
+            exit 1
+          fi
+          cp "$IPA_SRC" "artifacts-appstore/miband-pulse-${IOS_MARKETING_VERSION}-${APP_VERSION_CODE}-appstore.ipa"
+          ls -lh artifacts-appstore/
+
+      - name: Upload IPA to TestFlight / App Store Connect
+        if: inputs.appstore_upload == true
+        env:
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          IOS_MARKETING_VERSION: ${{ steps.meta.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          cp "${RUNNER_TEMP}/asc-keys/AuthKey_${ASC_API_KEY_ID}.p8" \
+            ~/.appstoreconnect/private_keys/"AuthKey_${ASC_API_KEY_ID}.p8"
+          xcrun altool --upload-app \
+            -f "artifacts-appstore/miband-pulse-${IOS_MARKETING_VERSION}-${APP_VERSION_CODE}-appstore.ipa" \
+            --type ios \
+            --apiKey "${ASC_API_KEY_ID}" \
+            --apiIssuer "${ASC_ISSUER_ID}"
+
+      - name: Clean up App Store Connect private keys
+        if: always()
+        run: |
+          rm -rf "${RUNNER_TEMP}/asc-keys" "${RUNNER_TEMP}/ExportOptions.plist" \
+            ~/.appstoreconnect/private_keys/AuthKey_*.p8
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: miband-pulse-ios-appstore-ipa
+          path: artifacts-appstore/*.ipa
+          retention-days: 30
+
   release:
     name: Publish Mobile Artifacts to GitHub Release
     needs: [verify, android, android-smoke, ios]
@@ -373,6 +637,12 @@ jobs:
           name: miband-pulse-android-apk
           path: release-assets
 
+      - name: Download Play Store AAB artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: miband-pulse-android-aab
+          path: release-assets
+
       - name: Download iOS IPA artifact
         uses: actions/download-artifact@v8
         with:
@@ -382,7 +652,7 @@ jobs:
       - name: Verify release assets
         run: ls -lh release-assets
 
-      - name: Publish APK & IPA to GitHub Release
+      - name: Publish APK, Play Store AAB & IPA to GitHub Release
         uses: softprops/action-gh-release@v3
         with:
           files: release-assets/*
@@ -396,7 +666,9 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
-      needs.android.outputs.signing_mode == 'release-secret'
+      needs.android.outputs.signing_mode == 'release-secret' &&
+      inputs.playstore_release != true &&
+      inputs.appstore_release != true
     runs-on: ubuntu-latest
     permissions:
       contents: write

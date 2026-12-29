@@ -3,6 +3,7 @@ import { Coffee, ExternalLink, LogOut } from 'lucide-react';
 import { ApiAuthError, type PulseApiClient } from '../lib/api';
 import type { UpdateCheckResult } from '../lib/appUpdate';
 import { IS_DEMO_MODE } from '../lib/demoMode';
+import { IS_STORE_BUILD, isDonateEnabled } from '../lib/distribution';
 import { copy, type Lang } from '../lib/i18n';
 import { getLocalApiAdapter, IS_MOBILE_BUILD } from '../lib/localAdapter';
 import type {
@@ -11,7 +12,7 @@ import type {
   MiStatusResponse,
   UserProfileSettings,
 } from '../lib/types';
-import { AppFooter, DONATE_URL, SHOW_DONATE } from './AppFooter';
+import { AppFooter, DONATE_URL } from './AppFooter';
 import { AccountCard } from './settings/AccountCard';
 import { AnalyticsPreferencesCard } from './settings/AnalyticsPreferencesCard';
 import { AppUpdateAndPrivacyCard } from './settings/AppUpdateAndPrivacyCard';
@@ -187,6 +188,7 @@ export function SettingsView({
 
   const activeUser = accountUser ?? currentUser;
   const isAdmin = !IS_MOBILE_BUILD && !isStandalone && activeUser?.role === 'admin';
+  const showDonate = !IS_STORE_BUILD && isDonateEnabled();
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -311,7 +313,7 @@ export function SettingsView({
         </button>
       )}
 
-      {SHOW_DONATE && (
+      {showDonate && (
         <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/[0.06] via-white to-white p-4 shadow-xs dark:border-amber-400/20 dark:from-amber-400/[0.07] dark:via-zinc-900/75 dark:to-zinc-900/70 dark:shadow-none md:col-span-2 md:flex md:items-center md:justify-between md:gap-5 md:p-5">
           <div className="min-w-0">
             <h3 className="flex items-center gap-1.5 text-[13px] font-semibold tracking-tight text-zinc-800 dark:text-zinc-100">
@@ -338,7 +340,7 @@ export function SettingsView({
         </div>
       )}
 
-      <AppFooter className="pt-2 md:col-span-2" lang={lang} hideDonate={SHOW_DONATE} />
+      <AppFooter className="pt-2 md:col-span-2" lang={lang} hideDonate={showDonate} />
     </div>
   );
 }

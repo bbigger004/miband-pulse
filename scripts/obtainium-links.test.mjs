@@ -55,6 +55,7 @@ describe('Obtainium & AltStore distribution links across landing page and README
     const stableApkRe = new RegExp(stable.settings.apkFilterRegEx);
     expect(stableApkRe.test('miband-pulse-0.2.2-android.apk')).toBe(true);
     expect(stableApkRe.test('miband-pulse-nightly-android.apk')).toBe(false);
+    expect(stableApkRe.test('miband-pulse-0.2.2-playstore.aab')).toBe(false);
 
     // Nightly link assertions
     expect(nightly.appConfig).toMatchObject({
@@ -83,6 +84,7 @@ describe('Obtainium & AltStore distribution links across landing page and README
     const nightlyApkRe = new RegExp(nightly.settings.apkFilterRegEx);
     expect(nightlyApkRe.test('miband-pulse-nightly-android.apk')).toBe(true);
     expect(nightlyApkRe.test('miband-pulse-0.2.2-android.apk')).toBe(false);
+    expect(nightlyApkRe.test('miband-pulse-0.2.2-playstore.aab')).toBe(false);
   });
 
   it('keeps Stable and Nightly Obtainium links in README.md, README.zh-TW.md, and README.zh-CN.md identical to site/index.html', () => {

@@ -19,6 +19,8 @@
     "dev:mobile": "npm run dev -w @miband-pulse/mobile",
     "build": "npm run build -w @miband-pulse/core && npm run build -w @miband-pulse/web && npm run build -w @miband-pulse/server",
     "build:mobile": "node scripts/sync-version.mjs && npm run build -w @miband-pulse/core && npm run build -w @miband-pulse/mobile",
+    "build:mobile:playstore": "VITE_DISTRIBUTION_CHANNEL=playstore npm run build:mobile",
+    "build:mobile:appstore": "VITE_DISTRIBUTION_CHANNEL=appstore npm run build:mobile",
     "cap:sync": "npm run build:mobile && npm run cap:sync -w @miband-pulse/mobile",
     "version:sync": "node scripts/sync-version.mjs",
     "version:check": "node scripts/sync-version.mjs --check",
@@ -29,6 +31,8 @@
     "telemetry:verify": "node scripts/verify-umami.mjs",
     "audit:i18n-ui": "node .agents/skills/i18n-ui-audit/scripts/audit-i18n-layout.mjs",
     "screenshots:update": "node .agents/skills/site-screenshots/scripts/capture-screenshots.mjs",
+    "screenshots:ios": "node scripts/generate-store-assets.mjs --ios-only",
+    "playstore:assets": "node scripts/generate-store-assets.mjs --playstore-only",
     "build:pages": "npm run build -w @miband-pulse/core && npm run build:demo -w @miband-pulse/web && npm run build:demo:nightly -w @miband-pulse/web && node scripts/build-site.mjs"
   },
   "devDependencies": {

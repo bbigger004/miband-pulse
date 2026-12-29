@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, ChevronDown, Download, ExternalLink, RefreshCw } from 'lucide-react';
+import { Check, ChevronDown, Download, ExternalLink, Info, RefreshCw } from 'lucide-react';
 import {
   isAnalyticsBuildEnabled,
   isAnalyticsEnabled,
@@ -8,6 +8,7 @@ import {
 import {
   checkForAppUpdate,
   formatApkSize,
+  getBuildAppVersion,
   getCachedUpdateResult,
   getCurrentAppVersion,
   isNightlyVersion,
@@ -16,7 +17,9 @@ import {
   type UpdateCheckResult,
 } from '../../lib/appUpdate';
 import { IS_DEMO_MODE } from '../../lib/demoMode';
+import { IS_STORE_BUILD, isSelfUpdateEnabled } from '../../lib/distribution';
 import { copy, type Lang } from '../../lib/i18n';
+import { PRIVACY_POLICY_URL, SUPPORT_URL, TERMS_OF_USE_URL } from '../../lib/legalLinks';
 import type { LocalApiAdapter } from '../../lib/localAdapter';
 
 interface AppUpdateAndPrivacyCardProps {
@@ -33,9 +36,10 @@ export function AppUpdateAndPrivacyCard({
   onUpdateChecked,
 }: AppUpdateAndPrivacyCardProps) {
   const t = copy[lang];
-  const [appVersion, setAppVersion] = useState<string>('');
-  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(
-    externalUpdateCheck ?? null,
+  const selfUpdateEnabled = !IS_STORE_BUILD && isSelfUpdateEnabled();
+  const [appVersion, setAppVersion] = useState<string>(() => getBuildAppVersion());
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(() =>
+    selfUpdateEnabled ? (externalUpdateCheck ?? null) : null,
   );
   const [updateBusy, setUpdateBusy] = useState(false);
   const [updateError, setUpdateError] = useState<string | null>(null);
@@ -44,17 +48,22 @@ export function AppUpdateAndPrivacyCard({
   );
 
   useEffect(() => {
+    if (!selfUpdateEnabled) {
+      setUpdateResult(null);
+      setUpdateError(null);
+      return;
+    }
     if (externalUpdateCheck) {
       setUpdateResult(externalUpdateCheck);
     }
-  }, [externalUpdateCheck]);
+  }, [externalUpdateCheck, selfUpdateEnabled]);
 
   useEffect(() => {
     let active = true;
     void getCurrentAppVersion().then((ver) => {
       if (!active) return;
       setAppVersion(ver);
-      if (!IS_DEMO_MODE && !externalUpdateCheck) {
+      if (selfUpdateEnabled && !externalUpdateCheck) {
         const cached = getCachedUpdateResult(ver);
         if (cached) setUpdateResult(cached);
       }
@@ -62,9 +71,10 @@ export function AppUpdateAndPrivacyCard({
     return () => {
       active = false;
     };
-  }, [externalUpdateCheck]);
+  }, [externalUpdateCheck, selfUpdateEnabled]);
 
   async function handleCheckUpdate() {
+    if (!selfUpdateEnabled) return;
     setUpdateError(null);
     setUpdateBusy(true);
     try {
@@ -79,132 +89,161 @@ export function AppUpdateAndPrivacyCard({
     }
   }
 
-  const assetSizeText = updateResult
-    ? formatApkSize(
-        resolveUpdateAssetSizeBytes(updateResult.latest, localAdapter?.platform ?? null),
-      )
-    : null;
+  const assetSizeText =
+    selfUpdateEnabled && updateResult
+      ? formatApkSize(
+          resolveUpdateAssetSizeBytes(updateResult.latest, localAdapter?.platform ?? null),
+        )
+      : null;
+  const isNightly = Boolean(appVersion) && isNightlyVersion(appVersion);
 
   return (
     <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs dark:border-white/8 dark:bg-zinc-900/70 dark:shadow-none md:col-span-2 md:p-5">
       <div className="flex items-center justify-between gap-2">
         <h3 className="flex min-w-0 items-center gap-1.5 text-[13px] font-semibold tracking-tight text-zinc-800 dark:text-zinc-200">
-          <Download className="h-3.5 w-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
-          <span className="truncate">{t.updateSectionTitle}</span>
+          {selfUpdateEnabled ? (
+            <Download className="h-3.5 w-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
+          ) : (
+            <Info className="h-3.5 w-3.5 shrink-0 text-cyan-600 dark:text-cyan-400" />
+          )}
+          <span className="truncate">
+            {selfUpdateEnabled ? t.updateSectionTitle : t.appVersionSectionTitle}
+          </span>
         </h3>
-        <button
-          type="button"
-          disabled={updateBusy}
-          onClick={() => void handleCheckUpdate()}
-          className="flex shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-800 transition active:scale-95 hover:bg-zinc-100 disabled:opacity-60 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
-        >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${updateBusy ? 'animate-spin text-cyan-600 dark:text-cyan-400' : ''}`}
-          />
-          <span>{updateBusy ? t.checkingUpdate : t.checkUpdateBtn}</span>
-        </button>
+        {selfUpdateEnabled ? (
+          <button
+            type="button"
+            disabled={updateBusy}
+            onClick={() => void handleCheckUpdate()}
+            className="flex shrink-0 items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-800 transition active:scale-95 hover:bg-zinc-100 disabled:opacity-60 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${updateBusy ? 'animate-spin text-cyan-600 dark:text-cyan-400' : ''}`}
+            />
+            <span>{updateBusy ? t.checkingUpdate : t.checkUpdateBtn}</span>
+          </button>
+        ) : (
+          appVersion &&
+          !isNightly && (
+            <span
+              data-testid="settings-current-version"
+              title={`v${appVersion}`}
+              className="shrink-0 whitespace-nowrap rounded-full bg-zinc-100 px-2.5 py-0.5 font-mono text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+            >
+              v{appVersion}
+            </span>
+          )
+        )}
       </div>
 
-      {appVersion && (
+      {appVersion && (selfUpdateEnabled || isNightly) && (
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 font-mono text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+          <span
+            data-testid="settings-current-version"
+            title={`v${appVersion}`}
+            className="whitespace-nowrap rounded-full bg-zinc-100 px-2.5 py-0.5 font-mono text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+          >
             v{appVersion}
           </span>
-          {isNightlyVersion(appVersion) && (
-            <span className="rounded-full border border-violet-500/30 bg-violet-500/12 px-2 py-0.5 text-[10px] font-semibold text-violet-700 dark:border-violet-400/30 dark:bg-violet-400/15 dark:text-violet-300">
+          {isNightly && (
+            <span className="whitespace-nowrap rounded-full border border-violet-500/30 bg-violet-500/12 px-2 py-0.5 text-[10px] font-semibold text-violet-700 dark:border-violet-400/30 dark:bg-violet-400/15 dark:text-violet-300">
               {t.nightlyChannelBadge}
             </span>
           )}
         </div>
       )}
 
-      <p className="mt-2 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
-        {localAdapter ? t.updateCheckHintMobile : t.updateCheckHintServer}
-      </p>
+      {selfUpdateEnabled && (
+        <>
+          <p className="mt-2 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+            {localAdapter ? t.updateCheckHintMobile : t.updateCheckHintServer}
+          </p>
 
-      {updateError && (
-        <div className="mt-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
-          {updateError}
-        </div>
-      )}
-
-      {updateResult && !updateError && (
-        <div
-          className={`mt-2.5 rounded-xl border px-3 py-2.5 text-xs ${
-            updateResult.hasUpdate
-              ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-900 dark:border-cyan-400/25 dark:bg-cyan-500/12 dark:text-cyan-100'
-              : 'border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:border-emerald-400/20 dark:bg-emerald-500/10 dark:text-emerald-200'
-          }`}
-        >
-          {updateResult.hasUpdate ? (
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <div className="font-semibold">
-                  {t.updateFoundMsg.replace('{version}', updateResult.latest.version)}
-                  {assetSizeText && (
-                    <span className="ml-1.5 font-normal opacity-75">({assetSizeText})</span>
-                  )}
-                </div>
-                <div className="mt-0.5 text-[11px] opacity-85">
-                  {localAdapter?.platform === 'android' && updateResult.latest.apkUrl
-                    ? t.updateBannerAndroidHint
-                    : localAdapter?.platform === 'ios' && updateResult.latest.ipaUrl
-                      ? t.updateBannerIosHint
-                      : t.updateBannerGenericHint}
-                </div>
-              </div>
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
-                <a
-                  href={resolveUpdateDownloadUrl(
-                    updateResult.latest,
-                    localAdapter?.platform ?? null,
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 px-3 py-1.5 text-xs font-semibold text-white transition active:scale-95 hover:bg-cyan-500 dark:bg-cyan-400 dark:text-zinc-950 dark:hover:bg-cyan-300"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>
-                    {localAdapter?.platform === 'android' && updateResult.latest.apkUrl
-                      ? t.updateDownloadApkBtn
-                      : localAdapter?.platform === 'ios' && updateResult.latest.ipaUrl
-                        ? t.updateDownloadIpaBtn
-                        : t.updateOpenReleaseBtn}
-                  </span>
-                </a>
-                <a
-                  href={updateResult.latest.releaseUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg border border-cyan-600/30 px-2.5 py-1.5 text-[11px] font-medium text-cyan-800 hover:bg-cyan-500/15 dark:border-cyan-400/30 dark:text-cyan-200 dark:hover:bg-cyan-400/15"
-                >
-                  <span>{t.releaseNotesLink}</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <span className="flex items-center gap-1.5 font-medium">
-                <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                <span>
-                  {isNightlyVersion(updateResult.currentVersion)
-                    ? t.upToDateNightlyMsg.replace('{version}', updateResult.latest.version)
-                    : t.upToDateMsg.replace('{version}', updateResult.currentVersion)}
-                </span>
-              </span>
-              <a
-                href={updateResult.latest.releaseUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium underline underline-offset-2 opacity-80 hover:opacity-100"
-              >
-                {t.releaseNotesLink}
-                <ExternalLink className="h-3 w-3" />
-              </a>
+          {updateError && (
+            <div className="mt-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+              {updateError}
             </div>
           )}
-        </div>
+
+          {updateResult && !updateError && (
+            <div
+              className={`mt-2.5 rounded-xl border px-3 py-2.5 text-xs ${
+                updateResult.hasUpdate
+                  ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-900 dark:border-cyan-400/25 dark:bg-cyan-500/12 dark:text-cyan-100'
+                  : 'border-emerald-500/25 bg-emerald-500/10 text-emerald-800 dark:border-emerald-400/20 dark:bg-emerald-500/10 dark:text-emerald-200'
+              }`}
+            >
+              {updateResult.hasUpdate ? (
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="font-semibold">
+                      {t.updateFoundMsg.replace('{version}', updateResult.latest.version)}
+                      {assetSizeText && (
+                        <span className="ml-1.5 font-normal opacity-75">({assetSizeText})</span>
+                      )}
+                    </div>
+                    <div className="mt-0.5 text-[11px] opacity-85">
+                      {localAdapter?.platform === 'android' && updateResult.latest.apkUrl
+                        ? t.updateBannerAndroidHint
+                        : localAdapter?.platform === 'ios' && updateResult.latest.ipaUrl
+                          ? t.updateBannerIosHint
+                          : t.updateBannerGenericHint}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <a
+                      href={resolveUpdateDownloadUrl(
+                        updateResult.latest,
+                        localAdapter?.platform ?? null,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-600 px-3 py-1.5 text-xs font-semibold text-white transition active:scale-95 hover:bg-cyan-500 dark:bg-cyan-400 dark:text-zinc-950 dark:hover:bg-cyan-300"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>
+                        {localAdapter?.platform === 'android' && updateResult.latest.apkUrl
+                          ? t.updateDownloadApkBtn
+                          : localAdapter?.platform === 'ios' && updateResult.latest.ipaUrl
+                            ? t.updateDownloadIpaBtn
+                            : t.updateOpenReleaseBtn}
+                      </span>
+                    </a>
+                    <a
+                      href={updateResult.latest.releaseUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-cyan-600/30 px-2.5 py-1.5 text-[11px] font-medium text-cyan-800 hover:bg-cyan-500/15 dark:border-cyan-400/30 dark:text-cyan-200 dark:hover:bg-cyan-400/15"
+                    >
+                      <span>{t.releaseNotesLink}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <span>
+                      {isNightlyVersion(updateResult.currentVersion)
+                        ? t.upToDateNightlyMsg.replace('{version}', updateResult.latest.version)
+                        : t.upToDateMsg.replace('{version}', updateResult.currentVersion)}
+                    </span>
+                  </span>
+                  <a
+                    href={updateResult.latest.releaseUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium underline underline-offset-2 opacity-80 hover:opacity-100"
+                  >
+                    {t.releaseNotesLink}
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
+        </>
       )}
 
       {!IS_DEMO_MODE && isAnalyticsBuildEnabled() && (
@@ -250,6 +289,39 @@ export function AppUpdateAndPrivacyCard({
           </button>
         </div>
       )}
+
+      <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-zinc-200/80 pt-3 text-[11px] font-medium text-zinc-600 dark:border-white/8 dark:text-zinc-400">
+        <a
+          href={PRIVACY_POLICY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="settings-privacy-policy-link"
+          className="inline-flex items-center gap-1 transition hover:text-emerald-600 dark:hover:text-emerald-400"
+        >
+          <span>{t.legalPrivacyLink}</span>
+          <ExternalLink className="h-3 w-3 opacity-70" />
+        </a>
+        <a
+          href={TERMS_OF_USE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="settings-terms-link"
+          className="inline-flex items-center gap-1 transition hover:text-emerald-600 dark:hover:text-emerald-400"
+        >
+          <span>{t.legalTermsLink}</span>
+          <ExternalLink className="h-3 w-3 opacity-70" />
+        </a>
+        <a
+          href={SUPPORT_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="settings-support-link"
+          className="inline-flex items-center gap-1 transition hover:text-emerald-600 dark:hover:text-emerald-400"
+        >
+          <span>{t.legalSupportLink}</span>
+          <ExternalLink className="h-3 w-3 opacity-70" />
+        </a>
+      </div>
     </div>
   );
 }

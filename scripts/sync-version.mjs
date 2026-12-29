@@ -40,7 +40,7 @@ function parseArgs(argv) {
       iosOnly = true;
     } else if (arg === '--build-number') {
       const next = argv[++i];
-      if (!next || !/^\d+$/.test(next)) {
+      if (!next || !/^\d+(?:\.\d+){0,2}$/.test(next)) {
         console.error(`Invalid or missing value for --build-number: "${next ?? ''}"`);
         process.exit(1);
       }
@@ -184,10 +184,11 @@ if (!check) {
     /MARKETING_VERSION = "?[^";]+"?;/g,
     `MARKETING_VERSION = ${iosMarketingVersion};`,
   );
-  if (buildNumber && /^\d+$/.test(buildNumber)) {
+  if (buildNumber && /^\d+(?:\.\d+){0,2}$/.test(buildNumber)) {
+    const pbxBuildNumber = buildNumber.includes('.') ? `"${buildNumber}"` : buildNumber;
     pbxNext = pbxNext.replace(
       /CURRENT_PROJECT_VERSION = "?[^";]+"?;/g,
-      `CURRENT_PROJECT_VERSION = ${buildNumber};`,
+      `CURRENT_PROJECT_VERSION = ${pbxBuildNumber};`,
     );
   }
   if (pbxNext !== pbxOriginal) {

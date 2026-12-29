@@ -1,3 +1,4 @@
+import { IS_STORE_BUILD, isSelfUpdateEnabled } from './distribution';
 import { getLocalApiAdapter, MobilePlatform } from './localAdapter';
 
 export const GITHUB_LATEST_RELEASE_API =
@@ -261,11 +262,16 @@ export function hasStableUpdate(latestStable: string, currentVersion: string): b
   return compareSemver(latestStable, currentVersion) > 0;
 }
 
-export async function getCurrentAppVersion(): Promise<string> {
+export function getBuildAppVersion(): string {
   const envVer =
     typeof import.meta !== 'undefined' && import.meta.env?.VITE_APP_VERSION
-      ? String(import.meta.env.VITE_APP_VERSION).trim()
+      ? String(import.meta.env.VITE_APP_VERSION).trim().replace(/^[vV]/, '')
       : '';
+  return envVer;
+}
+
+export async function getCurrentAppVersion(): Promise<string> {
+  const envVer = getBuildAppVersion();
   // Nightly builds embed `X.Y.Z-nightly+<sha>` in VITE_APP_VERSION while native
   // manifests stay SemVer-clean (`X.Y.Z`) for iOS CFBundleShortVersionString / AltStore.
   if (envVer && isNightlyVersion(envVer)) {
@@ -274,7 +280,7 @@ export async function getCurrentAppVersion(): Promise<string> {
   const adapter = getLocalApiAdapter();
   if (adapter?.getAppVersion) {
     try {
-      const nativeVer = (await adapter.getAppVersion()).trim();
+      const nativeVer = (await adapter.getAppVersion()).trim().replace(/^[vV]/, '');
       if (nativeVer) return nativeVer;
     } catch {
       // fall through to build version
@@ -284,6 +290,7 @@ export async function getCurrentAppVersion(): Promise<string> {
 }
 
 export function getCachedUpdateResult(currentVersion: string): UpdateCheckResult | null {
+  if (IS_STORE_BUILD || !isSelfUpdateEnabled()) return null;
   const cached = readCache();
   if (!cached) return null;
   return {
@@ -301,6 +308,9 @@ export async function checkForAppUpdate(options?: {
   fetchImpl?: typeof fetch;
   nowMs?: number;
 }): Promise<UpdateCheckResult> {
+  if (IS_STORE_BUILD || !isSelfUpdateEnabled()) {
+    throw new Error('In-app update checks are disabled for this distribution channel');
+  }
   const nowMs = options?.nowMs ?? Date.now();
   const currentVersion = options?.currentVersionOverride ?? (await getCurrentAppVersion());
 

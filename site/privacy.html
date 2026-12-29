@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>隱私權政策 Privacy Policy — MiBand Pulse</title>
+    <meta
+      name="description"
+      content="MiBand Pulse 隱私權政策與資料安全說明（繁體中文 / English）。開源、無廣告，小米帳號憑證與健康數據僅儲存於本機裝置。"
+    />
+    <link rel="canonical" href="https://cmwang.dev/miband-pulse/privacy.html" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <meta name="theme-color" content="#09090b" />
+    <style>
+      :root {
+        --bg: #09090b;
+        --surface: #111827;
+        --border: rgba(148, 163, 184, 0.2);
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --accent: #34d399;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f4f4f5;
+          --surface: #ffffff;
+          --border: rgba(24, 24, 27, 0.12);
+          --text: #18181b;
+          --muted: #52525b;
+          --accent: #059669;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+        line-height: 1.72;
+      }
+      .wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px 64px; }
+      header {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 12px 16px; padding-bottom: 20px; margin-bottom: 28px; border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        display: inline-flex; align-items: center; gap: 10px;
+        color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.125rem;
+      }
+      .brand img { width: 28px; height: 28px; border-radius: 7px; }
+      nav { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+      nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+      nav a:hover, a:hover { color: var(--accent); }
+      h1 { font-size: 1.75rem; margin: 0 0 8px; }
+      .updated { color: var(--muted); font-size: 0.9rem; margin: 0 0 24px; }
+      .lang-jump { display: flex; gap: 12px; margin-bottom: 20px; font-size: 0.9rem; }
+      .lang-jump a { color: var(--accent); text-decoration: none; font-weight: 600; }
+      .card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 16px; padding: 24px; margin-bottom: 24px;
+      }
+      h2 { font-size: 1.15rem; margin: 22px 0 8px; color: var(--accent); }
+      h2:first-child { margin-top: 0; }
+      p, li { font-size: 0.95rem; }
+      ul { padding-left: 20px; }
+      li { margin-bottom: 6px; }
+      a { color: var(--accent); }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86em;
+        padding: 1px 5px; border-radius: 5px; background: rgba(148, 163, 184, 0.14);
+      }
+      footer {
+        margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border);
+        color: var(--muted); font-size: 0.85rem; text-align: center;
+      }
+      footer a { color: var(--muted); text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="./">
+          <img src="./icon.svg" alt="MiBand Pulse" />
+          <span>MiBand Pulse</span>
+        </a>
+        <nav aria-label="Primary">
+          <a href="./">首頁 Home</a>
+          <a href="./privacy.html">隱私權 Privacy</a>
+          <a href="./terms.html">使用條款 Terms</a>
+          <a href="./support.html">支援 Support</a>
+        </nav>
+      </header>
+
+      <h1>隱私權政策 Privacy Policy</h1>
+      <p class="updated">最後更新日期 Last Updated：2026-12-29</p>
+      <div class="lang-jump">
+        <a href="#zh">繁體中文</a>
+        <span>·</span>
+        <a href="#en">English</a>
+      </div>
+
+      <section class="card" id="zh" lang="zh-Hant">
+        <h2>1. 總覽與核心原則</h2>
+        <p>
+          MiBand Pulse 是一款免費、無廣告且開源的第三方小米手環／小米運動健康（Mi Fitness）分析工具。我們不會經營任何用來儲存或轉送您個人健康數據或帳號密碼的開發者伺服器；所有同步皆由您的裝置直接連線至小米官方端點（HTTPS 加密傳輸），並在本機 SQLite 資料庫中計算分析指標。
+        </p>
+
+        <h2>2. 帳號憑證與健康數據的儲存方式</h2>
+        <ul>
+          <li><strong>小米帳號登入憑證：</strong>您輸入的登入憑證與 Session Token 僅會直接傳送至小米官方驗證服務，並使用裝置端硬體金鑰庫加密保存（Android 採 <code>AndroidKeyStore</code> AES-256-GCM 且停用雲端備份 <code>allowBackup="false"</code>；iOS 採 <code>Keychain</code> 並設為 <code>kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly</code>，不同步至 iCloud）。開發者無法存取、檢視或復原您的密碼與 Token。</li>
+          <li><strong>健康與運動數據：</strong>心率、夜間 HRV、睡眠分期、血氧（SpO₂）、壓力、步數、熱量與運動紀錄皆僅儲存於您的本機裝置資料庫中，絕不上傳至開發者伺服器，亦不與任何廣告商或第三方共享。</li>
+          <li><strong>範例預覽模式：</strong>若您在未登入前點擊「試用範例資料」，畫面顯示的是裝置本機產生的合成示範數據，不會連線至小米，也不會傳送任何統計事件。</li>
+        </ul>
+
+        <h2>3. 選用功能：戶外跑步溫濕度補償</h2>
+        <p>
+          此功能預設<strong>關閉</strong>。僅當您於「設定」中主動開啟並授權約略定位（或手動選擇城市）時，App 會將座標四捨五入至 <strong>0.1°（約 11 公里城市級網格）</strong>，並向 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> 查詢戶外跑步當下的環境氣溫與濕度。我們不會存取精確 GPS 座標、不會附帶任何帳號或裝置識別碼，也不會將位置資訊傳送至開發者伺服器。
+        </p>
+
+        <h2>4. 匿名、無 Cookie 使用統計（可一鍵關閉）</h2>
+        <p>
+          為了解裝置相容性與版本分布，App 預設會傳送不含個人身分資訊的匿名統計（透過 Umami Cloud；僅在連線受阻時自動改經作者維護的 Cloudflare Workers 中繼轉發相同匿名內容）。您隨時可在 App 的<strong>設定 → 匿名使用統計</strong>一鍵關閉。
+        </p>
+        <ul>
+          <li><strong>傳送項目：</strong>本機隨機產生的安裝 UUID（非廣告識別碼、不與身分關聯）、App 執行模式與平台（Android / iOS / Web）、App 版本號、語系與主題、螢幕解析度、小米區域節點代碼（例如 <code>sg</code>）、公開手環型號名稱（例如 <code>Xiaomi Smart Band 10</code>，不含自訂暱稱）、近 7 天運動次數、是否含夜間 HRV 資料、安裝天數區間，以及不含個資的登入／同步錯誤分類與手動切區事件。</li>
+          <li><strong>絕不傳送：</strong>不使用 Cookie、不進行跨 App 追蹤（<code>NSPrivacyTracking = false</code>），絕不含小米帳號、Email、密碼、Token、User ID、裝置序號（SN）、MAC 位址或任何原始健康數值。</li>
+        </ul>
+
+        <h2>5. 資料刪除與控制權</h2>
+        <p>
+          MiBand Pulse 不會建立自有帳號系統，開發者伺服器亦未保留您的個人資料或健康紀錄。您可以隨時：
+        </p>
+        <ul>
+          <li>於 App 內 <strong>設定 → 小米帳號 → 中斷連線</strong>，立即清除本機加密保存的小米憑證。</li>
+          <li>於 App 內 <strong>設定 → 本機儲存 → 清除本機快取</strong>，立即刪除裝置上的健康與運動資料庫（不影響您小米雲端上的原始資料）。</li>
+          <li>直接解除安裝 App，以移除所有本機資料與隨機安裝 UUID。</li>
+          <li>若需刪除您的小米官方帳號，請直接前往小米官方帳號中心操作。</li>
+        </ul>
+
+        <h2>6. 兒童隱私</h2>
+        <p>
+          本應用程式並非針對 13 歲以下（或當地法定最低同意年齡以下）之兒童設計，亦不會刻意收集兒童之個人資料。
+        </p>
+
+        <h2>7. 聯絡方式</h2>
+        <p>
+          若您對本隱私權政策有任何疑問，請寄信至 <a href="mailto:chiehmin18@gmail.com">chiehmin18@gmail.com</a>，或透過 <a href="./support.html">支援頁面</a> 聯繫我們。
+        </p>
+      </section>
+
+      <section class="card" id="en" lang="en">
+        <h2>1. Overview &amp; Core Principle</h2>
+        <p>
+          MiBand Pulse is a free, ad-free, open-source third-party companion analytics app for Xiaomi Smart Band / Mi Fitness. We do not operate any developer server that stores or proxies your Xiaomi credentials or personal health records. All syncing connects directly from your device to official Xiaomi endpoints over HTTPS, and all analytics are computed locally on-device in SQLite.
+        </p>
+
+        <h2>2. Credentials &amp; Health Data Storage</h2>
+        <ul>
+          <li><strong>Xiaomi Account Credentials:</strong> Your sign-in credentials and session tokens are sent strictly to official Xiaomi authentication endpoints and stored encrypted on your device only (<code>AndroidKeyStore</code> AES-256-GCM with <code>allowBackup="false"</code> on Android; iOS <code>Keychain</code> with <code>kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly</code>, excluded from iCloud backup). The developer cannot access, read, or recover your credentials.</li>
+          <li><strong>Health &amp; Fitness Data:</strong> Heart rate, overnight HRV, sleep stages, SpO₂, stress, steps, calories, and workouts remain strictly inside your on-device SQLite database. They are never uploaded to developer servers and never sold or shared with advertisers or third parties.</li>
+          <li><strong>Sample Preview Mode:</strong> If you tap “Try Sample Data” before signing in, the app generates synthetic sample metrics locally in memory with zero Xiaomi requests and zero analytics events.</li>
+        </ul>
+
+        <h2>3. Optional Feature: Outdoor Running Heat &amp; Humidity Adjustment</h2>
+        <p>
+          This feature is <strong>off by default</strong>. Only if you explicitly enable it in Settings and grant approximate location (or pick a city manually) does the app round coordinates to <strong>0.1° (~11 km city-level grid)</strong> and query <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> to retrieve ambient temperature and humidity for outdoor runs. Precise GPS is never requested, no account or device ID is attached, and coordinates are never sent to developer servers.
+        </p>
+
+        <h2>4. Anonymous, Cookieless Analytics (Opt-Out Anytime)</h2>
+        <p>
+          To monitor version distribution and wearable compatibility, the app sends anonymous, cookieless analytics via Umami Cloud (falling back to an author-hosted Cloudflare Workers relay carrying the identical anonymous payload only when direct connection is blocked). You can disable this anytime with one tap under <strong>Settings → Anonymous Analytics</strong>.
+        </p>
+        <ul>
+          <li><strong>Data sent:</strong> A random per-install UUID (not an advertising ID and never linked to your identity), runtime mode and platform (Android / iOS / Web), app version, language and theme, screen resolution, Xiaomi region shard code (e.g. <code>sg</code>), public wearable model name (e.g. <code>Xiaomi Smart Band 10</code>, never custom aliases), 7-day workout count, whether overnight HRV is present, install-age bucket, and coarse login/sync error categories or manual region switches.</li>
+          <li><strong>Never sent:</strong> No cookies, no cross-app tracking (<code>NSPrivacyTracking = false</code>), and never your Xiaomi account, email, password, token, user ID, device serial number, MAC address, or raw health values.</li>
+        </ul>
+
+        <h2>5. Data Deletion &amp; Your Control</h2>
+        <p>
+          MiBand Pulse does not create or host its own user accounts, and no personal or health data is retained on developer servers. At any time you can:
+        </p>
+        <ul>
+          <li>Go to <strong>Settings → Mi Fitness Account → Disconnect Account</strong> to erase encrypted local Xiaomi credentials immediately.</li>
+          <li>Go to <strong>Settings → Local Storage → Clear Local Cache</strong> to wipe your on-device health database (your original data in Xiaomi Cloud is untouched).</li>
+          <li>Uninstall the app to remove all local data and the random install UUID.</li>
+          <li>To delete your Xiaomi account itself, please use Xiaomi’s official account management portal.</li>
+        </ul>
+
+        <h2>6. Children’s Privacy</h2>
+        <p>
+          MiBand Pulse is not directed to children under 13 (or the minimum age of digital consent in your jurisdiction), and we do not knowingly collect personal information from children.
+        </p>
+
+        <h2>7. Contact</h2>
+        <p>
+          For any privacy questions, email <a href="mailto:chiehmin18@gmail.com">chiehmin18@gmail.com</a> or visit our <a href="./support.html">Support page</a>.
+        </p>
+      </section>
+
+      <footer>
+        © 2026 Chieh-Min Wang · <a href="./">MiBand Pulse</a> · <a href="./terms.html">Terms</a> · <a href="./support.html">Support</a>
+      </footer>
+    </div>
+  </body>
+</html>

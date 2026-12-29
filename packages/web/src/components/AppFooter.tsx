@@ -1,7 +1,7 @@
+import { IS_STORE_BUILD, isDonateEnabled } from '../lib/distribution';
 import { copy, Lang } from '../lib/i18n';
 
 export const DONATE_URL = 'https://www.paypal.com/ncp/payment/9DTDTDPS7HE38';
-export const SHOW_DONATE = import.meta.env.VITE_HIDE_DONATE !== 'true';
 
 interface AppFooterProps {
   className?: string;
@@ -10,7 +10,7 @@ interface AppFooterProps {
 }
 
 export function AppFooter({ className = '', lang, hideDonate = false }: AppFooterProps) {
-  const donateLabel = copy[lang ?? 'en'].supportTitle;
+  const showDonate = !IS_STORE_BUILD && isDonateEnabled() && !hideDonate;
   return (
     <footer
       className={`text-center text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400 ${className}`.trim()}
@@ -34,7 +34,7 @@ export function AppFooter({ className = '', lang, hideDonate = false }: AppFoote
         >
           GitHub
         </a>
-        {SHOW_DONATE && !hideDonate && (
+        {showDonate && (
           <>
             {' · '}
             <a
@@ -43,7 +43,7 @@ export function AppFooter({ className = '', lang, hideDonate = false }: AppFoote
               rel="noopener noreferrer"
               className="text-amber-700 underline-offset-2 transition hover:text-amber-600 hover:underline dark:text-amber-400 dark:hover:text-amber-300"
             >
-              {donateLabel}
+              {copy[lang ?? 'en'].supportTitle}
             </a>
           </>
         )}
@@ -58,6 +58,9 @@ export function AppFooter({ className = '', lang, hideDonate = false }: AppFoote
         >
           CC BY-NC-SA 4.0
         </a>
+      </div>
+      <div className="mt-1 text-[10px] text-zinc-500/90 dark:text-zinc-400/85">
+        {copy[lang ?? 'en'].wellnessDisclaimerShort}
       </div>
     </footer>
   );

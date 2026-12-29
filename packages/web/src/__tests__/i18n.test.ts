@@ -148,6 +148,7 @@ describe('i18n multi-language support (zh-TW, zh-CN, en)', () => {
       'dailyBurnTitle',
       'workoutsTitle',
       'updateSectionTitle',
+      'appVersionSectionTitle',
       'standaloneSection',
       'analyticsToggleTitle',
       'miAccountSection',

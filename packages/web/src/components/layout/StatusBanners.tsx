@@ -1,6 +1,7 @@
-import { Download, RefreshCw, X } from 'lucide-react';
+import { Download, Eye, RefreshCw, X } from 'lucide-react';
 import { resolveUpdateDownloadUrl, type UpdateCheckResult } from '../../lib/appUpdate';
 import { IS_DEMO_MODE } from '../../lib/demoMode';
+import { IS_STORE_BUILD, isSelfUpdateEnabled } from '../../lib/distribution';
 import { copy, type Lang } from '../../lib/i18n';
 import {
   getLocalApiAdapter,
@@ -22,6 +23,8 @@ interface StatusBannersProps {
   updateCheck: UpdateCheckResult | null;
   updateBannerDismissed: boolean;
   onDismissUpdateBanner: () => void;
+  samplePreview?: boolean;
+  onExitSamplePreview?: () => void;
 }
 
 export function StatusBanners({
@@ -36,6 +39,8 @@ export function StatusBanners({
   updateCheck,
   updateBannerDismissed,
   onDismissUpdateBanner,
+  samplePreview = false,
+  onExitSamplePreview,
 }: StatusBannersProps) {
   const t = copy[lang];
   const showSyncBanner =
@@ -62,6 +67,28 @@ export function StatusBanners({
           deferredPrompt={deferredInstallPrompt}
           onClearPrompt={onClearInstallPrompt}
         />
+      )}
+
+      {samplePreview && (
+        <div
+          role="status"
+          data-testid="sample-preview-banner"
+          className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/12 px-3.5 py-2 text-xs text-amber-900 dark:border-amber-400/30 dark:text-amber-200"
+        >
+          <span className="flex min-w-0 items-center gap-2 leading-snug">
+            <Eye className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <span className="min-w-0">{t.samplePreviewBanner}</span>
+          </span>
+          {onExitSamplePreview && (
+            <button
+              type="button"
+              onClick={onExitSamplePreview}
+              className="shrink-0 whitespace-nowrap rounded-lg border border-amber-600/35 bg-amber-500/20 px-2.5 py-1 text-[11px] font-semibold text-amber-900 transition hover:bg-amber-500/30 dark:border-amber-400/35 dark:text-amber-100"
+            >
+              {t.exitSamplePreviewBtn}
+            </button>
+          )}
+        </div>
       )}
 
       {actionError && (
@@ -92,7 +119,7 @@ export function StatusBanners({
         </div>
       )}
 
-      {updateCheck?.hasUpdate && !updateBannerDismissed && (
+      {!IS_STORE_BUILD && isSelfUpdateEnabled() && updateCheck?.hasUpdate && !updateBannerDismissed && (
         <div
           role="status"
           className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-2.5 dark:border-cyan-400/25 dark:bg-cyan-500/12"
