@@ -8,10 +8,12 @@
 
 [English](README.md) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md)
 
-**[Website](https://cmwang.dev/miband-pulse/)** · **[Live Demo](https://cmwang.dev/miband-pulse/demo/)** · **[Download APK / IPA](https://github.com/chiehmin/miband-pulse/releases/latest)** · **[Metrics & Formulas Wiki](https://github.com/chiehmin/miband-pulse/wiki/Metrics-and-Algorithms)** · **[iOS Sideload Guide](docs/ios-sideload.md#english-guide)**
+**[Website](https://cmwang.dev/miband-pulse/)** · **[Live Demo](https://cmwang.dev/miband-pulse/demo/)** · **[Google Play](https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse)** · **[Metrics & Formulas Wiki](https://github.com/chiehmin/miband-pulse/wiki/Metrics-and-Algorithms)** · **[iOS Sideload Guide](docs/ios-sideload.md#english-guide)**
 
 [![Latest Release](https://img.shields.io/github/v/release/chiehmin/miband-pulse?style=flat&label=Release&color=10b981)](https://github.com/chiehmin/miband-pulse/releases/latest)
 [![CI & Docker](https://img.shields.io/github/actions/workflow/status/chiehmin/miband-pulse/ci.yml?style=flat&label=CI%20%26%20Docker)](https://github.com/chiehmin/miband-pulse/actions)
+[![Google Play](https://img.shields.io/badge/Google%20Play-Download-10b981?style=flat&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse)
+[![App Store](https://img.shields.io/badge/App%20Store-Coming%20Soon-f59e0b?style=flat&logo=apple&logoColor=white)](#ios)
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-6b7280?style=flat)](LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-PayPal-f59e0b?style=flat&logo=paypal&logoColor=white)](https://www.paypal.com/ncp/payment/9DTDTDPS7HE38)
 
@@ -82,14 +84,26 @@ Multi-vital autonomic shifts often appear **1–2 days before** you feel feveris
 
 Install MiBand Pulse directly on your phone. Your 155-day HR/SpO₂/stress history and 1-year sleep/workout history stay locally on your device in SQLite, with Xiaomi credentials secured in **Android Keystore (AES-256-GCM) / iOS device-only Keychain**.
 
-### Android (`.apk`)
-- 👉 **[Download Latest Signed Android APK](https://github.com/chiehmin/miband-pulse/releases/latest)** · ✨ **[Add Stable Channel to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%257B%2522id%2522%253A%2522dev.cmwang.mibandpulse%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgithub.com%252Fchiehmin%252Fmiband-pulse%2522%252C%2522author%2522%253A%2522chiehmin%2522%252C%2522name%2522%253A%2522MiBand%2520Pulse%2522%252C%2522additionalSettings%2522%253A%2522%257B%255C%2522includePrereleases%255C%2522%253Afalse%252C%255C%2522fallbackToOlderReleases%255C%2522%253Atrue%252C%255C%2522apkFilterRegEx%255C%2522%253A%255C%2522miband-pulse-%255B0-9%255D%252B%255C%255C%255C%255C.%255B0-9%255D%252B%255C%255C%255C%255C.%255B0-9%255D%252B-android%255C%255C%255C%255C.apk%2524%255C%2522%257D%2522%257D)**
-- Signed with a persistent release key — future versions notify you in-app and upgrade cleanly in place without losing history or login.
+| Platform | Store Status | How to Get It |
+| :--- | :--- | :--- |
+| **Web Live Demo** | Instant preview (no install) | [Stable Demo](https://cmwang.dev/miband-pulse/demo/) · [Nightly Demo](https://cmwang.dev/miband-pulse/demo/nightly/) |
+| **Android** | 🟢 **Available on Google Play** | [Get it on Google Play](https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse) |
+| **iOS** | 🟡 **App Store Coming Soon** | [Sideload via AltStore / IPA](#ios) |
+| **Desktop / NAS** | Optional self-hosted Web App | [Self-Hosting Guide (Wiki)](https://github.com/chiehmin/miband-pulse/wiki/Architecture-and-Self-Hosting) |
+
+<a id="android"></a>
+
+### Android
+- 👉 **[Get it on Google Play](https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse)**
+- Requires Android 7.0+. Updates automatically through Google Play while keeping all health history locally on your phone.
+- *If migrating from an earlier sideloaded build, uninstall it first before installing from Google Play due to different signing keys (your data syncs back automatically after signing in).*
+
+<a id="ios"></a>
 
 ### iOS (`.ipa` via AltStore)
+- App Store release is coming soon; until then, install using a free Apple ID (no paid Developer account required) via **AltStore** or **Sideloadly**, with Wi-Fi auto-refresh via AltServer.
 - ✨ **[One-Tap Add to AltStore](https://cmwang.dev/miband-pulse/#altstore-source)** (`https://cmwang.dev/miband-pulse/altstore-source.json`)
 - 👉 **[Download Latest Unsigned iOS IPA](https://github.com/chiehmin/miband-pulse/releases/latest)** · 📖 **[Full iOS Sideloading Guide](docs/ios-sideload.md#english-guide)**
-- Uses a free Apple ID (no paid Developer account required) via **AltStore** or **Sideloadly**, with Wi-Fi auto-refresh via AltServer.
 
 ### First-Time Mi Account Setup
 1. Open **Settings → Mi Fitness Account**, enter your Xiaomi Email/Phone/ID and Password, and tap **Sign In to Mi Account**.
@@ -97,12 +111,11 @@ Install MiBand Pulse directly on your phone. Your 155-day HR/SpO₂/stress histo
 3. MiBand Pulse auto-detects your regional Mi Health shard (e.g. `sg`, `cn`, `us`, `de`, `ru`, `i2`), pulls today's metrics in seconds, and finishes a **60-day background backfill** for your personal baselines.
 
 <details>
-<summary><b>🧪 Nightly Builds (Pre-release Testing)</b> — Rolling preview APK (Obtainium), iOS AltStore &amp; Web Demo Nightly</summary>
+<summary><b>🧪 Nightly Builds (Pre-release Testing)</b> — iOS AltStore &amp; Web Demo Nightly</summary>
 
 Nightly builds are published automatically after passing CI + Android Emulator smoke tests, display `vX.Y.Z-nightly+<sha>` in Settings, and never affect stable updates:
 - **Web Demo Nightly** *(live preview of `main`)*: https://cmwang.dev/miband-pulse/demo/nightly/
 - **Nightly Pre-release:** https://github.com/chiehmin/miband-pulse/releases/tag/nightly
-- **Android Nightly (Obtainium One-Tap):** [Add Nightly to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%257B%2522id%2522%253A%2522dev.cmwang.mibandpulse%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgithub.com%252Fchiehmin%252Fmiband-pulse%2522%252C%2522author%2522%253A%2522chiehmin%2522%252C%2522name%2522%253A%2522MiBand%2520Pulse%2520Nightly%2522%252C%2522additionalSettings%2522%253A%2522%257B%255C%2522includePrereleases%255C%2522%253Atrue%252C%255C%2522fallbackToOlderReleases%255C%2522%253Atrue%252C%255C%2522filterReleaseTitlesByRegEx%255C%2522%253A%255C%2522%255ENightly%2520Preview%255C%2522%252C%255C%2522releaseTitleAsVersion%255C%2522%253Atrue%252C%255C%2522versionExtractionRegEx%255C%2522%253A%255C%2522%255B0-9%255D%252B%255C%255C%255C%255C.%255B0-9%255D%252B%255C%255C%255C%255C.%255B0-9%255D%252B-nightly%255C%255C%255C%255C%252B%255B0-9%255D%252B%255C%2522%252C%255C%2522versionDetection%255C%2522%253Atrue%252C%255C%2522refreshBeforeDownload%255C%2522%253Atrue%252C%255C%2522apkFilterRegEx%255C%2522%253A%255C%2522miband-pulse-nightly-android%255C%255C%255C%255C.apk%2524%255C%2522%257D%2522%257D) · Direct APK: [`miband-pulse-nightly-android.apk`](https://github.com/chiehmin/miband-pulse/releases/download/nightly/miband-pulse-nightly-android.apk)
 - **iOS Nightly (AltStore):** [One-Tap Nightly Channel on Website](https://cmwang.dev/miband-pulse/#nightly-channel) · Direct IPA: [`miband-pulse-nightly-ios-unsigned.ipa`](https://github.com/chiehmin/miband-pulse/releases/download/nightly/miband-pulse-nightly-ios-unsigned.ipa)
 - **iOS Nightly AltStore Source URL** *(AltStore → Sources → `+`)*:
   ```text

@@ -211,7 +211,7 @@ export function buildJsonLdScript({ lang, version, pageUrl, faqItems }) {
       },
       inLanguage: meta.htmlLang,
       url: pageUrl,
-      downloadUrl: 'https://github.com/chiehmin/miband-pulse/releases/latest',
+      downloadUrl: 'https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse',
       installUrl: `${pageUrl}#start`,
       screenshot: `${SITE_BASE_URL}/og-image.png`,
       license: 'https://github.com/chiehmin/miband-pulse/blob/main/LICENSE',

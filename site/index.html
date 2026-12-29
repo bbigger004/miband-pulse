@@ -526,6 +526,82 @@
         font-size: 13px;
         color: var(--faint);
       }
+      .store-strip {
+        margin-top: 18px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .store-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 38px;
+        padding: 6px 10px 6px 13px;
+        border-radius: 999px;
+        border: 1px dashed color-mix(in srgb, var(--amber) 38%, var(--border));
+        background: color-mix(in srgb, var(--card) 86%, var(--amber) 4%);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        touch-action: manipulation;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .store-chip:hover {
+        border-color: color-mix(in srgb, var(--amber) 62%, var(--border));
+        background: color-mix(in srgb, var(--card) 78%, var(--amber) 9%);
+      }
+      .store-chip svg {
+        width: 15px;
+        height: 15px;
+        flex: none;
+        color: var(--muted);
+      }
+      .store-chip.is-live {
+        border-style: solid;
+        border-color: color-mix(in srgb, var(--emerald) 44%, var(--border));
+        background: color-mix(in srgb, var(--card) 84%, var(--emerald) 7%);
+      }
+      .store-chip.is-live:hover {
+        border-color: color-mix(in srgb, var(--emerald) 72%, var(--border));
+        background: color-mix(in srgb, var(--card) 74%, var(--emerald) 13%);
+      }
+      .store-chip.is-live svg {
+        color: var(--emerald);
+      }
+      .store-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 1.4;
+        white-space: nowrap;
+        color: var(--amber);
+        background: color-mix(in srgb, var(--amber) 14%, transparent);
+        border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent);
+      }
+      [data-theme='light'] .store-tag {
+        color: #b45309;
+      }
+      .store-tag.is-live {
+        color: var(--emerald);
+        background: color-mix(in srgb, var(--emerald) 14%, transparent);
+        border-color: color-mix(in srgb, var(--emerald) 32%, transparent);
+      }
+      [data-theme='light'] .store-tag.is-live {
+        color: #047857;
+      }
+      .store-tag .sdot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+        flex: none;
+      }
 
       /* Rings strip */
       .rings {
@@ -1344,6 +1420,41 @@
         font-size: 14.5px;
         line-height: 1.65;
       }
+      .store-notice {
+        margin-top: 12px;
+        padding: 9px 12px;
+        border-radius: 12px;
+        border: 1px dashed color-mix(in srgb, var(--amber) 36%, var(--border));
+        background: color-mix(in srgb, var(--amber) 7%, var(--bg-soft));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 12px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .store-notice.is-live {
+        border-style: solid;
+        border-color: color-mix(in srgb, var(--emerald) 38%, var(--border));
+        background: color-mix(in srgb, var(--emerald) 8%, var(--bg-soft));
+      }
+      .store-notice-main {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 650;
+        color: var(--text);
+      }
+      .store-notice-main svg {
+        width: 15px;
+        height: 15px;
+        flex: none;
+        color: var(--muted);
+      }
+      .store-notice.is-live .store-notice-main svg {
+        color: var(--emerald);
+      }
       .mini-steps {
         margin: 14px 0 0;
         padding: 0;
@@ -1491,7 +1602,7 @@
         padding-top: 16px;
         border-top: 1px solid var(--border);
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 14px;
       }
       @media (max-width: 900px) {
@@ -1815,6 +1926,19 @@
         }
       }
       @media (max-width: 600px) {
+        .store-strip {
+          gap: 8px;
+        }
+        .store-chip {
+          min-height: 40px;
+          padding: 6px 9px 6px 11px;
+          font-size: 12.5px;
+          gap: 6px;
+        }
+        .store-tag {
+          font-size: 11px;
+          padding: 2px 7px;
+        }
         .card,
         .platform-card {
           padding: 20px;
@@ -1934,6 +2058,25 @@
           <span lang="zh-TW">支援 Android 與 iOS · 資料存於手機本機，免費開源無廣告</span>
           <span lang="zh-CN">支持 Android 与 iOS · 数据存于手机本地，免费开源无广告</span>
           <span lang="en">Available for Android &amp; iOS · Local on-device data, free &amp; ad-free</span>
+        </div>
+
+        <div class="store-strip">
+          <a
+            class="store-chip is-live"
+            href="https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse"
+            target="_blank"
+            rel="noopener"
+            data-umami-event="hero-playstore"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814 13.792 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.33V3.144c0-.523.23-.993.609-1.33Zm10.89 10.893 2.302 2.302-10.937 6.333 8.635-8.635Zm3.199-3.198 2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491ZM5.864 2.658 16.8 8.99l-2.302 2.302-8.634-8.634Z" /></svg>
+            <span>Google Play</span>
+            <span class="store-tag is-live"><span class="sdot" aria-hidden="true"></span><span lang="zh-TW">已上架</span><span lang="zh-CN">已上架</span><span lang="en">Available</span></span>
+          </a>
+          <a class="store-chip" href="#altstore-source" data-umami-event="hero-appstore-status">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94.99-3.08-.96.04-2.13.64-2.82 1.45-.61.7-1.15 1.85-1 2.96 1.07.08 2.16-.52 2.83-1.33Z" /></svg>
+            <span>App Store</span>
+            <span class="store-tag"><span class="sdot" aria-hidden="true"></span><span lang="zh-TW">上架準備中</span><span lang="zh-CN">上架准备中</span><span lang="en">Coming Soon</span></span>
+          </a>
         </div>
 
         <div class="rings">
@@ -2301,7 +2444,7 @@
           </div>
           <div class="step reveal">
             <h3><span lang="zh-TW">安裝手機 App</span><span lang="zh-CN">安装手机 App</span><span lang="en">Install the App</span></h3>
-            <p><span lang="zh-TW">下載 Android APK 或透過 AltStore 安裝 iOS 版，一分鐘搞定。</span><span lang="zh-CN">下载 Android APK 或通过 AltStore 安装 iOS 版，一分钟搞定。</span><span lang="en">Install the Android APK or iOS app via AltStore in minutes.</span></p>
+            <p><span lang="zh-TW">從 Google Play 下載 Android 版，或透過 AltStore 安裝 iOS 版，一分鐘搞定。</span><span lang="zh-CN">从 Google Play 下载 Android 版，或通过 AltStore 安装 iOS 版，一分钟搞定。</span><span lang="en">Install on Android from Google Play, or on iOS via AltStore, in minutes.</span></p>
           </div>
           <div class="step reveal">
             <h3><span lang="zh-TW">登入小米帳號</span><span lang="zh-CN">登录小米账号</span><span lang="en">Link Mi account</span></h3>
@@ -2451,9 +2594,9 @@
           <div class="eyebrow"><span lang="zh-TW">下載與快速開始</span><span lang="zh-CN">下载与快速开始</span><span lang="en">Download &amp; quick start</span></div>
           <h2><span lang="zh-TW">在手機上下載安裝，馬上開用</span><span lang="zh-CN">在手机上下载安装，立刻开启</span><span lang="en">Install on your phone in minutes</span></h2>
           <p class="sub">
-            <span lang="zh-TW">支援 Android 與 iOS，裝上就能用，資料全留手機本機。</span>
-            <span lang="zh-CN">支持 Android 与 iOS，装上就能用，数据全留手机本地。</span>
-            <span lang="en">Available for Android and iOS — install in minutes, all data stays on your phone.</span>
+            <span lang="zh-TW"><strong>Android 已於 Google Play 正式上架；App Store 上架準備中。</strong>iOS 正式上架前可先透過 AltStore 側載體驗，資料全留手機本機。</span>
+            <span lang="zh-CN"><strong>Android 已在 Google Play 正式上架；App Store 上架准备中。</strong>iOS 正式上架前可先通过 AltStore 侧载体验，数据全留手机本地。</span>
+            <span lang="en"><strong>Now live on Google Play for Android; App Store coming soon.</strong> Preview on iOS via AltStore in the meantime — all data stays on your phone.</span>
           </p>
         </div>
 
@@ -2464,35 +2607,42 @@
               <div class="platform-head">
                 <h3 class="platform-title">
                   <span class="platform-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" /><path d="M12 18h.01" /></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48 19.44 6.3a.63.63 0 0 0-.23-.86.63.63 0 0 0-.86.23l-1.87 3.24a11.43 11.43 0 0 0-8.96 0L5.65 5.67a.63.63 0 0 0-.86-.23.63.63 0 0 0-.23.86L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52ZM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5Z" /></svg>
                   </span>
                   <span>Android</span>
                 </h3>
-                <span class="ver-pill" data-latest-apk-version>__LATEST_APK_VERSION__</span>
+                <span class="ver-pill" data-latest-version>__LATEST_VERSION__</span>
+              </div>
+              <div class="store-notice is-live">
+                <span class="store-notice-main">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814 13.792 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.33V3.144c0-.523.23-.993.609-1.33Zm10.89 10.893 2.302 2.302-10.937 6.333 8.635-8.635Zm3.199-3.198 2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491ZM5.864 2.658 16.8 8.99l-2.302 2.302-8.634-8.634Z" /></svg>
+                  <span>Google Play</span>
+                </span>
+                <span class="store-tag is-live"><span class="sdot" aria-hidden="true"></span><span lang="zh-TW">已上架</span><span lang="zh-CN">已上架</span><span lang="en">Available</span></span>
               </div>
               <p class="platform-desc">
-                <span lang="zh-TW"><strong>下載安裝檔即可使用</strong>，歷史紀錄保存在手機本機，日後有新版可直接覆蓋更新。</span>
-                <span lang="zh-CN"><strong>下载安装包即可使用</strong>，历史记录保存在手机本地，日后有新版可直接覆盖更新。</span>
-                <span lang="en"><strong>Direct APK install</strong> — all history stays on your phone and future updates install cleanly in place.</span>
+                <span lang="zh-TW">透過 <strong>Google Play 商店</strong>直接安裝，歷史紀錄保存在手機本機，日後有新版會自動更新。</span>
+                <span lang="zh-CN">通过 <strong>Google Play 商店</strong>直接安装，历史记录保存在手机本地，日后有新版会自动更新。</span>
+                <span lang="en">Install directly from <strong>Google Play</strong> — all history stays on your phone with automatic store updates.</span>
               </p>
               <ul class="mini-steps">
                 <li>
                   <span class="n">1</span>
-                  <span lang="zh-TW">點下方下載最新版 <code>.apk</code></span>
-                  <span lang="zh-CN">点下方下载最新版 <code>.apk</code></span>
-                  <span lang="en">Tap below to download the latest <code>.apk</code></span>
+                  <span lang="zh-TW">點擊下方按鈕前往 <strong>Google Play</strong> 安裝</span>
+                  <span lang="zh-CN">点击下方按钮前往 <strong>Google Play</strong> 安装</span>
+                  <span lang="en">Tap below to install from <strong>Google Play</strong></span>
                 </li>
                 <li>
                   <span class="n">2</span>
-                  <span lang="zh-TW">點開安裝（首次需允許未知來源）</span>
-                  <span lang="zh-CN">点开安装（首次需允许未知来源）</span>
-                  <span lang="en">Open to install (allow browser installs if prompted)</span>
+                  <span lang="zh-TW">開啟 App，可先試用範例資料或直接登入小米帳號</span>
+                  <span lang="zh-CN">打开 App，可先试用示例数据或直接登录小米账号</span>
+                  <span lang="en">Open the app — try sample data or sign in to Mi Account</span>
                 </li>
                 <li>
                   <span class="n">3</span>
-                  <span lang="zh-TW">登入小米帳號即同步，新版會於 App 內提醒升級</span>
-                  <span lang="zh-CN">登录小米账号即同步，新版会于 App 内提醒升级</span>
-                  <span lang="en">Sign in to Mi Account; future updates notify in-app</span>
+                  <span lang="zh-TW">自動同步並於背景補齊 60 天基準線，後續由商店自動更新</span>
+                  <span lang="zh-CN">自动同步并在后台补齐 60 天基线，后续由商店自动更新</span>
+                  <span lang="en">Syncs and backfills a 60-day baseline; updates stay automatic</span>
                 </li>
               </ul>
             </div>
@@ -2500,35 +2650,24 @@
             <div class="platform-actions">
               <div class="platform-btns">
                 <a
-                  id="android-apk-btn"
+                  id="android-playstore-btn"
                   class="btn btn-primary btn-sm"
-                  href="__LATEST_APK_URL__"
-                  data-umami-event="download-android-apk"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
-                  <span lang="zh-TW">直接下載最新 APK（<span data-latest-apk-version>__LATEST_APK_VERSION__</span>）</span>
-                  <span lang="zh-CN">直接下载最新 APK（<span data-latest-apk-version>__LATEST_APK_VERSION__</span>）</span>
-                  <span lang="en">Download APK (<span data-latest-apk-version>__LATEST_APK_VERSION__</span>)</span>
-                </a>
-                <a
-                  class="btn btn-ghost btn-sm"
-                  href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%257B%2522id%2522%253A%2522dev.cmwang.mibandpulse%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgithub.com%252Fchiehmin%252Fmiband-pulse%2522%252C%2522author%2522%253A%2522chiehmin%2522%252C%2522name%2522%253A%2522MiBand%2520Pulse%2522%252C%2522additionalSettings%2522%253A%2522%257B%255C%2522includePrereleases%255C%2522%253Afalse%252C%255C%2522fallbackToOlderReleases%255C%2522%253Atrue%252C%255C%2522apkFilterRegEx%255C%2522%253A%255C%2522miband-pulse-%255B0-9%255D%252B%255C%255C%255C%255C.%255B0-9%255D%252B%255C%255C%255C%255C.%255B0-9%255D%252B-android%255C%255C%255C%255C.apk%2524%255C%2522%257D%2522%257D"
+                  href="https://play.google.com/store/apps/details?id=dev.cmwang.mibandpulse"
                   target="_blank"
                   rel="noopener"
-                  data-umami-event="add-obtainium-stable"
+                  data-umami-event="open-google-play"
                 >
-                  <span lang="zh-TW">一鍵加入 Obtainium</span><span lang="zh-CN">一键加入 Obtainium</span><span lang="en">Add to Obtainium</span>
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814 13.792 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.33V3.144c0-.523.23-.993.609-1.33Zm10.89 10.893 2.302 2.302-10.937 6.333 8.635-8.635Zm3.199-3.198 2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491ZM5.864 2.658 16.8 8.99l-2.302 2.302-8.634-8.634Z" /></svg>
+                  <span lang="zh-TW">前往 Google Play 下載</span>
+                  <span lang="zh-CN">前往 Google Play 下载</span>
+                  <span lang="en">Get it on Google Play</span>
                 </a>
               </div>
               <div class="platform-foot">
                 <span>Android 7.0+</span>
                 <span>·</span>
                 <a href="https://github.com/chiehmin/miband-pulse/releases" target="_blank" rel="noopener">
-                  <span lang="zh-TW">查看歷史版本</span><span lang="zh-CN">查看历史版本</span><span lang="en">All releases</span>
-                </a>
-                <span>·</span>
-                <a href="https://github.com/ImranR98/Obtainium" target="_blank" rel="noopener">
-                  <span lang="zh-TW">下載 Obtainium</span><span lang="zh-CN">下载 Obtainium</span><span lang="en">Get Obtainium</span>
+                  <span lang="zh-TW">更新紀錄</span><span lang="zh-CN">更新记录</span><span lang="en">Release notes</span>
                 </a>
               </div>
             </div>
@@ -2546,10 +2685,17 @@
                 </h3>
                 <span class="ver-pill" data-latest-ipa-version>__LATEST_IPA_VERSION__</span>
               </div>
+              <div class="store-notice">
+                <span class="store-notice-main">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.33c.67-.81 1.12-1.94.99-3.08-.96.04-2.13.64-2.82 1.45-.61.7-1.15 1.85-1 2.96 1.07.08 2.16-.52 2.83-1.33Z" /></svg>
+                  <span>App Store</span>
+                </span>
+                <span class="store-tag"><span class="sdot" aria-hidden="true"></span><span lang="zh-TW">上架準備中</span><span lang="zh-CN">上架准备中</span><span lang="en">Coming Soon</span></span>
+              </div>
               <p class="platform-desc">
-                <span lang="zh-TW">透過免費 <strong>AltStore</strong> 安裝——使用一般免費 Apple ID 即可，日後新版會自動通知更新。</span>
-                <span lang="zh-CN">通过免费 <strong>AltStore</strong> 安装——使用普通免费 Apple ID 即可，日后新版会自动通知更新。</span>
-                <span lang="en">Install with free <strong>AltStore</strong> using a regular Apple ID — no paid account needed, with automatic update alerts.</span>
+                <span lang="zh-TW">App Store 上架前可先透過免費 <strong>AltStore</strong> 安裝——使用一般免費 Apple ID 即可，日後新版會自動通知更新。</span>
+                <span lang="zh-CN">App Store 上架前可先通过免费 <strong>AltStore</strong> 安装——使用普通免费 Apple ID 即可，日后新版会自动通知更新。</span>
+                <span lang="en">While the App Store release is in preparation, install with free <strong>AltStore</strong> using a regular Apple ID — with automatic update alerts.</span>
               </p>
               <ul class="mini-steps">
                 <li>
@@ -2631,9 +2777,9 @@
             <div class="nightly-summary-copy">
               <div class="nightly-summary-title">
                 <span class="nightly-pill">Nightly</span>
-                <span lang="zh-TW">搶先體驗測試通道（APK · AltStore · 網頁 Demo）</span>
-                <span lang="zh-CN">抢先体验测试通道（APK · AltStore · 网页 Demo）</span>
-                <span lang="en">Nightly Preview (APK · AltStore · Web Demo)</span>
+                <span lang="zh-TW">搶先體驗測試通道（AltStore · 網頁 Demo）</span>
+                <span lang="zh-CN">抢先体验测试通道（AltStore · 网页 Demo）</span>
+                <span lang="en">Nightly Preview (AltStore · Web Demo)</span>
               </div>
               <p>
                 <span lang="zh-TW">一般使用者請安裝上方正式版；想搶先試用新功能再展開此區。</span>
@@ -2647,45 +2793,6 @@
           </summary>
 
           <div class="nightly-grid">
-            <!-- Android Nightly -->
-            <div class="nightly-col">
-              <div>
-                <h3>Android Nightly</h3>
-                <p>
-                  <span lang="zh-TW">可直接覆蓋升級，保留手機上原本的歷史資料與登入狀態。</span>
-                  <span lang="zh-CN">可直接覆盖升级，保留手机上原本的历史数据与登录状态。</span>
-                  <span lang="en">Upgrades cleanly in place without losing your local history or login.</span>
-                </p>
-              </div>
-              <div class="platform-actions">
-                <div class="platform-btns">
-                  <a
-                    class="btn btn-violet btn-xs"
-                    href="https://apps.obtainium.imranr.dev/redirect?r=obtainium%3A%2F%2Fapp%2F%257B%2522id%2522%253A%2522dev.cmwang.mibandpulse%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgithub.com%252Fchiehmin%252Fmiband-pulse%2522%252C%2522author%2522%253A%2522chiehmin%2522%252C%2522name%2522%253A%2522MiBand%2520Pulse%2520Nightly%2522%252C%2522additionalSettings%2522%253A%2522%257B%255C%2522includePrereleases%255C%2522%253Atrue%252C%255C%2522fallbackToOlderReleases%255C%2522%253Atrue%252C%255C%2522filterReleaseTitlesByRegEx%255C%2522%253A%255C%2522%255ENightly%2520Preview%255C%2522%252C%255C%2522releaseTitleAsVersion%255C%2522%253Atrue%252C%255C%2522versionExtractionRegEx%255C%2522%253A%255C%2522%255B0-9%255D%252B%255C%255C%255C%255C.%255B0-9%255D%252B%255C%255C%255C%255C.%255B0-9%255D%252B-nightly%255C%255C%255C%255C%252B%255B0-9%255D%252B%255C%2522%252C%255C%2522versionDetection%255C%2522%253Atrue%252C%255C%2522refreshBeforeDownload%255C%2522%253Atrue%252C%255C%2522apkFilterRegEx%255C%2522%253A%255C%2522miband-pulse-nightly-android%255C%255C%255C%255C.apk%2524%255C%2522%257D%2522%257D"
-                    target="_blank"
-                    rel="noopener"
-                    data-umami-event="add-obtainium-nightly"
-                  >
-                    <span lang="zh-TW">一鍵加入 Obtainium</span><span lang="zh-CN">一键加入 Obtainium</span><span lang="en">Add to Obtainium</span>
-                  </a>
-                  <a
-                    class="btn btn-ghost btn-xs"
-                    href="https://github.com/chiehmin/miband-pulse/releases/download/nightly/miband-pulse-nightly-android.apk"
-                    data-umami-event="download-android-nightly-apk"
-                  >
-                    <span lang="zh-TW">下載 Nightly APK</span><span lang="zh-CN">下载 Nightly APK</span><span lang="en">Direct APK</span>
-                  </a>
-                </div>
-                <div class="platform-foot">
-                  <span>Android 7.0+</span>
-                  <span>·</span>
-                  <a href="https://github.com/ImranR98/Obtainium" target="_blank" rel="noopener">
-                    <span lang="zh-TW">下載 Obtainium</span><span lang="zh-CN">下载 Obtainium</span><span lang="en">Get Obtainium</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-
             <!-- iOS Nightly -->
             <div class="nightly-col">
               <div>
@@ -2886,9 +2993,9 @@
                 <span lang="en">Do I need a server? Are my Xiaomi credentials or health data sent to third parties?</span>
               </summary>
               <p>
-                <span lang="zh-TW">不需要伺服器，Android 直接安裝 APK、iOS 透過 AltStore 安裝 IPA 即可在手機本機獨立運作。小米登入憑證加密存放於 Android Keystore 或 iOS 僅限本機 Keychain，僅直連小米官方端點（account.xiaomi.com 與 *.hlth.io.mi.com），所有健康資料絕不經過任何開發者伺服器。若需要 24 小時背景同步或家人多帳號，也可選配 Docker 自架。</span>
-                <span lang="zh-CN">不需要服务器，Android 直接安装 APK、iOS 通过 AltStore 安装 IPA 即可在手机本地独立运行。小米登录凭证加密保存在 Android Keystore 或 iOS 仅限本地 Keychain，仅直连小米官方接口（account.xiaomi.com 与 *.hlth.io.mi.com），健康数据绝不经过任何开发者服务器。如需 24 小时后台同步或家庭多账号，也可选配 Docker 自建。</span>
-                <span lang="en">No server is needed — install the Android APK or iOS IPA (via AltStore) and everything runs locally on your phone. Credentials are encrypted in Android Keystore or local-only iOS Keychain and connect strictly to official Xiaomi endpoints (account.xiaomi.com and *.hlth.io.mi.com) with zero developer health servers. Optional Docker self-hosting is also available for 24/7 sync.</span>
+                <span lang="zh-TW">不需要伺服器，Android 從 Google Play 安裝、iOS 透過 AltStore 安裝 IPA 即可在手機本機獨立運作。小米登入憑證加密存放於 Android Keystore 或 iOS 僅限本機 Keychain，僅直連小米官方端點（account.xiaomi.com 與 *.hlth.io.mi.com），所有健康資料絕不經過任何開發者伺服器。若需要 24 小時背景同步或家人多帳號，也可選配 Docker 自架。</span>
+                <span lang="zh-CN">不需要服务器，Android 从 Google Play 安装、iOS 通过 AltStore 安装 IPA 即可在手机本地独立运行。小米登录凭证加密保存在 Android Keystore 或 iOS 仅限本地 Keychain，仅直连小米官方接口（account.xiaomi.com 与 *.hlth.io.mi.com），健康数据绝不经过任何开发者服务器。如需 24 小时后台同步或家庭多账号，也可选配 Docker 自建。</span>
+                <span lang="en">No server is needed — install from Google Play on Android or via AltStore (IPA) on iOS, and everything runs locally on your phone. Credentials are encrypted in Android Keystore or local-only iOS Keychain and connect strictly to official Xiaomi endpoints (account.xiaomi.com and *.hlth.io.mi.com) with zero developer health servers. Optional Docker self-hosting is also available for 24/7 sync.</span>
               </p>
             </details>
 
@@ -3181,15 +3288,11 @@
         }
         syncHashDetails();
         window.addEventListener('hashchange', syncHashDetails);
-        // Keep direct APK / IPA links & version badges fresh from GitHub Releases even between Pages rebuilds.
-        function applyReleaseLinks(apkUrl, apkVer, ipaUrl, ipaVer) {
-          var apkBtn = document.getElementById('android-apk-btn');
-          if (apkBtn && apkUrl && /^https:\/\/github\.com\/chiehmin\/miband-pulse\/releases\/download\//.test(apkUrl)) {
-            apkBtn.href = apkUrl;
-          }
-          if (apkVer) {
-            document.querySelectorAll('[data-latest-apk-version]').forEach(function (el) {
-              el.textContent = apkVer;
+        // Keep direct IPA link & version badges fresh from GitHub Releases even between Pages rebuilds.
+        function applyReleaseLinks(ver, ipaUrl, ipaVer) {
+          if (ver) {
+            document.querySelectorAll('[data-latest-version]').forEach(function (el) {
+              el.textContent = ver;
             });
           }
           var ipaLink = document.getElementById('ios-ipa-link');
@@ -3202,7 +3305,7 @@
             });
           }
         }
-        var REL_CACHE_KEY = 'mp-site-latest-release-v1';
+        var REL_CACHE_KEY = 'mp-site-latest-release-v2';
         var REL_CACHE_TTL_MS = 15 * 60 * 1000;
         function refreshReleaseLinks() {
           try {
@@ -3210,7 +3313,7 @@
             if (cachedRaw) {
               var cached = JSON.parse(cachedRaw);
               if (cached && Date.now() - cached.ts < REL_CACHE_TTL_MS) {
-                applyReleaseLinks(cached.apkUrl, cached.apkVer, cached.ipaUrl, cached.ipaVer);
+                applyReleaseLinks(cached.ver, cached.ipaUrl, cached.ipaVer);
                 return;
               }
             }
@@ -3225,21 +3328,16 @@
               if (!rel || !Array.isArray(rel.assets)) return;
               var tag = String(rel.tag_name || '').trim();
               var ver = tag ? (tag.charAt(0).toLowerCase() === 'v' ? tag : 'v' + tag) : '';
-              var apk = rel.assets.find(function (a) {
-                return a && typeof a.name === 'string' && /\.apk$/i.test(a.name);
-              });
               var ipa = rel.assets.find(function (a) {
                 return a && typeof a.name === 'string' && /\.ipa$/i.test(a.name);
               });
-              var apkUrl = apk && apk.browser_download_url;
-              var apkVer = apk ? ver : '';
               var ipaUrl = ipa && ipa.browser_download_url;
               var ipaVer = ipa ? ver : '';
-              applyReleaseLinks(apkUrl, apkVer, ipaUrl, ipaVer);
+              applyReleaseLinks(ver, ipaUrl, ipaVer);
               try {
                 sessionStorage.setItem(
                   REL_CACHE_KEY,
-                  JSON.stringify({ ts: Date.now(), apkUrl: apkUrl, apkVer: apkVer, ipaUrl: ipaUrl, ipaVer: ipaVer }),
+                  JSON.stringify({ ts: Date.now(), ver: ver, ipaUrl: ipaUrl, ipaVer: ipaVer }),
                 );
               } catch (_) {}
             })

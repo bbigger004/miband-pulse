@@ -68,24 +68,21 @@ const { latestRelease } = await generateAltStoreSourceFile(join(out, 'altstore-s
   nightlyOutputPath: join(out, 'altstore-nightly-source.json'),
 });
 
-// Bake latest direct APK / IPA download URLs & version into the built landing page HTML
-// so visitors get zero-latency direct downloads even if GitHub's client API is rate-limited.
+// Bake latest direct iOS IPA download URL & version badges into the built landing page HTML
+// so visitors get zero-latency downloads even if GitHub's client API is rate-limited.
 const rootPkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const fallbackVersion = String(rootPkg.version || '0.0.0').replace(/^v/i, '');
 const resolvedVersion = latestRelease.version || fallbackVersion;
-const apkVersion = latestRelease.apkVersion || resolvedVersion;
 const ipaVersion = latestRelease.ipaVersion || resolvedVersion;
 // Fall back to the GitHub Releases page instead of fabricating a potentially 404 direct asset URL
-// if the latest release hasn't attached an APK or IPA yet.
-const apkUrl = latestRelease.apkUrl || latestRelease.releaseUrl;
+// if the latest release hasn't attached an IPA yet.
 const ipaUrl = latestRelease.ipaUrl || latestRelease.releaseUrl;
 
 const builtIndexPath = join(out, 'index.html');
 let indexHtml = readFileSync(builtIndexPath, 'utf8');
 indexHtml = indexHtml
-  .replaceAll('__LATEST_APK_URL__', apkUrl)
+  .replaceAll('__LATEST_VERSION__', `v${resolvedVersion}`)
   .replaceAll('__LATEST_IPA_URL__', ipaUrl)
-  .replaceAll('__LATEST_APK_VERSION__', `v${apkVersion}`)
   .replaceAll('__LATEST_IPA_VERSION__', `v${ipaVersion}`);
 
 // Write SEO-enhanced root landing page + pure single-language static pages (/zh-tw/, /zh-cn/, /en/)
